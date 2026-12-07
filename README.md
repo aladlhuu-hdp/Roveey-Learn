@@ -84,3 +84,131 @@ Lakukan verifikasi manual berikut pada emulator atau perangkat fisik Android/iOS
 | 9 | **Penerbitan Sertifikat** | Setelah lulus 5 modul dan kuis akhir >= 80%, buka tab Progres. | Sertifikat digital terbit dengan nomor unik `ROOVEY-YYYYMMDD-XXXXXX`, nama peserta, dan skor terbaik. |
 | 10 | **Simulasi Lapangan** | Jalankan simulasi lapangan saat login vs tamu. | Pengguna login: tercatat di `simulation_attempts`. Tamu: tidak ada data tersimpan ke server. |
 | 11 | **Koneksi Terputus / Mode Pesawat** | Aktifkan mode pesawat saat aplikasi berjalan, coba akses modul atau kirim kuis. | Muncul state error ramah: "Gagal terhubung ke server. Periksa koneksi internet Anda dan coba lagi" beserta tombol "Coba Lagi". |
+---
+
+5. Teknologi yang Digunakan
+
+RooveyLearn dikembangkan menggunakan beberapa teknologi berikut:
+
+Teknologi| Kegunaan
+Flutter| Framework pengembangan aplikasi mobile
+Dart| Bahasa pemrograman utama
+Supabase| Backend as a Service
+PostgreSQL| Sistem manajemen basis data
+Supabase Auth| Autentikasi pengguna
+Row Level Security (RLS)| Pengaturan hak akses data
+Provider| State management
+
+6. Struktur Proyek
+
+Struktur utama direktori aplikasi:
+
+lib/
+├── controllers/
+├── core/
+├── models/
+├── pages/
+│   ├── auth/
+│   ├── explore/
+│   ├── home/
+│   ├── learn/
+│   ├── progress/
+│   ├── quiz/
+│   └── simulation/
+├── repositories/
+└── services/
+
+docs/
+supabase/
+└── migrations/
+
+Keterangan:
+
+- "controllers/": Mengelola state dan alur aplikasi.
+- "core/": Menyimpan konfigurasi dan komponen inti.
+- "models/": Mendefinisikan struktur model data.
+- "pages/": Menyimpan halaman dan antarmuka aplikasi.
+- "repositories/": Mengelola akses dan pengambilan data.
+- "services/": Menangani integrasi layanan dan backend.
+- "docs/": Dokumentasi teknis proyek.
+- "supabase/migrations/": Menyimpan migrasi skema dan konfigurasi database.
+
+7. Panduan Kontribusi
+
+RooveyLearn dikembangkan secara kolaboratif. Setiap anggota tim dipersilakan mempelajari kode yang tersedia, mengusulkan perbaikan, mengembangkan fitur, maupun menyempurnakan dokumentasi.
+
+Tidak ada pembagian fitur yang dikunci. Setiap anggota dapat memilih bagian yang ingin dikembangkan dengan tetap memperhatikan koordinasi dan konsistensi proyek.
+
+Alur Kontribusi
+
+1. Fork Repository
+   
+   Fork repositori utama ke akun GitHub masing-masing.
+   
+   https://github.com/aladlhuu-hdp/Roveey-Learn
+
+2. Clone Repository
+   
+   Clone repositori hasil fork ke perangkat lokal:
+   
+   git clone https://github.com/USERNAME/Roveey-Learn.git
+cd Roveey-Learn
+
+3. Buat Development Branch
+   
+   Setiap anggota wajib bekerja pada branch masing-masing dengan format:
+   
+   development-by-nama
+   
+   Contoh:
+   
+   git checkout -b development-by-rahmat
+
+4. Mulai Pengembangan
+   
+   Anggota dapat melakukan pengembangan sesuai ide dan area yang ingin ditingkatkan. Pastikan perubahan tidak merusak fitur yang sudah berjalan.
+
+5. Commit dan Push Perubahan
+   
+   git add .
+git commit -m "feat: deskripsi perubahan"
+git push origin development-by-nama
+
+6. Buat Pull Request
+   
+   Ajukan Pull Request dari branch pengembangan masing-masing menuju branch "main" pada repositori utama.
+   
+   Sertakan:
+   
+   - Ringkasan perubahan.
+   - Tujuan dan alasan perubahan.
+   - Fitur atau bagian yang diperbarui.
+   - Bukti pengujian jika diperlukan.
+
+7. Review dan Merge
+   
+   Setiap Pull Request akan ditinjau terlebih dahulu. Perubahan yang dinilai sesuai dan memenuhi standar proyek dapat disetujui untuk digabungkan ke branch "main".
+
+Ketentuan Pengembangan
+
+- Jangan melakukan perubahan langsung pada branch "main".
+- Gunakan branch pengembangan masing-masing.
+- Hindari mengerjakan perubahan yang sama tanpa koordinasi.
+- Pastikan kode dapat dianalisis dan diuji sebelum mengajukan Pull Request.
+- Jangan mengunggah API key, password, "service_role" key, atau informasi sensitif lainnya.
+- Pertahankan konsistensi struktur dan gaya penulisan kode.
+- Perubahan besar pada database atau arsitektur aplikasi perlu dikoordinasikan terlebih dahulu.
+
+8. Dokumentasi Tambahan
+
+Dokumentasi dan catatan pengembangan lainnya dapat ditemukan pada direktori dan berkas berikut:
+
+- "docs/"
+- "PROPOSAL_ROOVEYLEARN.md"
+- "DESIGN_IMPLEMENTATION_NOTES.md"
+
+Anggota tim disarankan membaca dokumentasi yang relevan sebelum melakukan perubahan pada bagian proyek tertentu.
+
+---
+
+RooveyLearn — Project development through collaboration, exploration, and continuous improvement.
