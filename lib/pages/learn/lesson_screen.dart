@@ -125,7 +125,7 @@ class _LessonScreenState extends State<LessonScreen> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         final errorMsg = AppErrorMapper.toUserMessage(e);
-        showDialog<void>(
+        await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
             title: const Text('Gagal Menyelesaikan Modul'),

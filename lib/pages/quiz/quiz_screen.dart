@@ -112,7 +112,7 @@ class _QuizScreenState extends State<QuizScreen> {
       if (mounted) {
         setState(() => _isSubmitting = false);
         final errorMessage = AppErrorMapper.toUserMessage(e);
-        showDialog<void>(
+        await showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
             title: const Text('Gagal Mengirim Jawaban'),
