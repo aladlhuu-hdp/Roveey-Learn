@@ -1,10 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../controllers/app_controller.dart';
 import '../core/config/supabase_config.dart';
-import '../core/constants/app_colors.dart';
 import '../core/constants/app_constants.dart';
-import '../core/utils/app_error_mapper.dart';
 import '../widgets/auth/auth_gate.dart';
 import 'auth/account_profile_screen.dart';
 import 'auth/login_screen.dart';
@@ -20,6 +19,7 @@ import 'simulation/planting_sequence_screen.dart';
 import 'simulation/refractometer_calibration_screen.dart';
 import 'simulation/sequence_diagnostic_screen.dart';
 import 'simulation/simulation_screen.dart';
+import 'widgets/app_shell_views.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -29,6 +29,27 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  static const int _fieldProtocolModuleId = 3;
+
+  void _recordSimulationSafely(
+    AppController controller, {
+    required String simulationType,
+    int? moduleId,
+    required bool isSuccess,
+  }) {
+    unawaited(
+      controller
+          .recordSimulation(
+            simulationType: simulationType,
+            moduleId: moduleId,
+            isSuccess: isSuccess,
+          )
+          .catchError((Object e) {
+        debugPrint('AppShell: gagal mencatat simulasi $simulationType: $e');
+      }),
+    );
+  }
+
   void _openAccount(AppController controller) {
     final profile = controller.profile;
     final Widget screen = profile == null
@@ -87,75 +108,62 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SimulationScreen(
-          onComplete: (correct) {
-            controller.recordSimulation(
-              simulationType: 'decision_making',
-              isSuccess: correct,
-            );
-          },
+          onComplete: (correct) => _recordSimulationSafely(
+            controller,
+            simulationType: 'decision_making',
+            isSuccess: correct,
+          ),
         ),
       ),
     );
   }
 
   void _openPreTest(AppController controller) {
-    if (!controller.isAuthenticated) {
-      RequireLogin.guard(
-        context,
-        isAuthenticated: false,
-        featureName: 'Pre-test',
-        onAuthenticatedAction: () {},
-        onLoginSuccess: (profile) async {
-          await controller.activateProfile(profile);
-          if (mounted) _openPreTest(controller);
-        },
-      );
-      return;
-    }
-
-    if (controller.preTestScore != null) return;
-
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QuizScreen(
-          isPreTest: true,
-          onComplete: (_) {},
-        ),
-      ),
+    RequireLogin.ensureAuthenticated(
+      context,
+      isAuthenticated: controller.isAuthenticated,
+      featureName: 'Pre-test',
+      onActivateProfile: controller.activateProfile,
+      onReady: () {
+        if (!mounted || controller.preTestScore != null) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => QuizScreen(
+              isPreTest: true,
+              onComplete: (_) {},
+            ),
+          ),
+        );
+      },
     );
   }
 
   void _openQuiz(AppController controller) {
-    if (!controller.isAuthenticated) {
-      RequireLogin.guard(
-        context,
-        isAuthenticated: false,
-        featureName: 'Asesmen Akhir',
-        onAuthenticatedAction: () {},
-        onLoginSuccess: (profile) async {
-          await controller.activateProfile(profile);
-          if (mounted) _openQuiz(controller);
-        },
-      );
-      return;
-    }
+    RequireLogin.ensureAuthenticated(
+      context,
+      isAuthenticated: controller.isAuthenticated,
+      featureName: 'Asesmen Akhir',
+      onActivateProfile: controller.activateProfile,
+      onReady: () {
+        if (!mounted) return;
+        if (!controller.canTakeFinalQuiz) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Selesaikan seluruh 5 modul sebelum mengikuti Asesmen Akhir.'),
+            ),
+          );
+          return;
+        }
 
-    if (!controller.canTakeFinalQuiz) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Selesaikan seluruh 5 modul sebelum mengikuti Asesmen Akhir.'),
-        ),
-      );
-      return;
-    }
-
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => QuizScreen(
-          quizType: 'final',
-          onComplete: (_) {},
-        ),
-      ),
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => QuizScreen(
+              quizType: 'final',
+              onComplete: (_) {},
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -163,13 +171,12 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlantingSequenceScreen(
-          onComplete: (correct) {
-            controller.recordSimulation(
-              simulationType: 'planting_sequence',
-              moduleId: 3,
-              isSuccess: correct,
-            );
-          },
+          onComplete: (correct) => _recordSimulationSafely(
+            controller,
+            simulationType: 'planting_sequence',
+            moduleId: _fieldProtocolModuleId,
+            isSuccess: correct,
+          ),
         ),
       ),
     );
@@ -179,13 +186,12 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SequenceDiagnosticScreen(
-          onComplete: (correct) {
-            controller.recordSimulation(
-              simulationType: 'sequence_diagnostic',
-              moduleId: 3,
-              isSuccess: correct,
-            );
-          },
+          onComplete: (correct) => _recordSimulationSafely(
+            controller,
+            simulationType: 'sequence_diagnostic',
+            moduleId: _fieldProtocolModuleId,
+            isSuccess: correct,
+          ),
         ),
       ),
     );
@@ -195,89 +201,19 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => RefractometerCalibrationScreen(
-          onComplete: (correct) {
-            controller.recordSimulation(
-              simulationType: 'refractometer_calibration',
-              moduleId: 3,
-              isSuccess: correct,
-            );
-          },
+          onComplete: (correct) => _recordSimulationSafely(
+            controller,
+            simulationType: 'refractometer_calibration',
+            moduleId: _fieldProtocolModuleId,
+            isSuccess: correct,
+          ),
         ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final controller = context.watch<AppController>();
-
-    if (controller.isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              CircularProgressIndicator(color: AppColors.forest),
-              SizedBox(height: 16),
-              Text('Memuat data RooveyLearn...'),
-            ],
-          ),
-        ),
-      );
-    }
-
-    if (controller.errorMessage != null && !controller.hasCompletedWelcome && controller.profile == null) {
-      final isConfigError = !SupabaseConfig.isConfigured;
-      return Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                const Icon(Icons.cloud_off_rounded, size: 54, color: AppColors.errorDark),
-                const SizedBox(height: 16),
-                Text(
-                  isConfigError
-                      ? 'Konfigurasi Belum Lengkap'
-                      : 'Kendala Koneksi Server',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  isConfigError
-                      ? 'Kredensial Supabase belum dikonfigurasi. Jalankan aplikasi dengan --dart-define-from-file=env.json sesuai panduan README.'
-                      : AppErrorMapper.toUserMessage(controller.errorMessage!),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.5),
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: () => controller.init(),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Coba Lagi'),
-                ),
-                const SizedBox(height: 10),
-                TextButton(
-                  onPressed: controller.continueAsGuest,
-                  child: const Text('Lanjut Jelajah (Mode Tamu)'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (!controller.hasCompletedWelcome && controller.profile == null) {
-      return WelcomeScreen(
-        onRegister: () => _openRegister(controller),
-        onSignIn: () => _openAccount(controller),
-        onContinueAsGuest: controller.continueAsGuest,
-      );
-    }
-
-    final pages = <Widget>[
+  List<Widget> _buildTabPages(AppController controller) {
+    return <Widget>[
       HomePage(
         completedCount: controller.completedModules.length,
         totalModules: controller.totalModules,
@@ -323,6 +259,36 @@ class _AppShellState extends State<AppShell> {
         onClaimCertificate: () => controller.tryIssueCertificate(),
       ),
     ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<AppController>();
+
+    if (controller.isLoading) {
+      return const AppShellLoadingView();
+    }
+
+    if (controller.errorMessage != null &&
+        !controller.hasCompletedWelcome &&
+        controller.profile == null) {
+      return AppShellInitErrorView(
+        isConfigError: !SupabaseConfig.isConfigured,
+        rawErrorMessage: controller.errorMessage!,
+        onRetry: controller.init,
+        onContinueAsGuest: controller.continueAsGuest,
+      );
+    }
+
+    if (!controller.hasCompletedWelcome && controller.profile == null) {
+      return WelcomeScreen(
+        onRegister: () => _openRegister(controller),
+        onSignIn: () => _openAccount(controller),
+        onContinueAsGuest: controller.continueAsGuest,
+      );
+    }
+
+    final pages = _buildTabPages(controller);
 
     return Scaffold(
       body: SafeArea(
@@ -330,38 +296,22 @@ class _AppShellState extends State<AppShell> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppConstants.maxContentWidth),
-            child: IndexedStack(index: controller.tab, children: pages),
+            child: IndexedStack(
+              index: controller.tab,
+              children: List<Widget>.generate(
+                pages.length,
+                (index) => TickerMode(
+                  enabled: controller.tab == index,
+                  child: pages[index],
+                ),
+              ),
+            ),
           ),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppShellBottomNavBar(
         selectedIndex: controller.tab,
-        backgroundColor: AppColors.paper,
-        indicatorColor: AppColors.accentMint.withValues(alpha: 0.16),
-        height: 64,
         onDestinationSelected: controller.goToTab,
-        destinations: const <NavigationDestination>[
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Beranda',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore_rounded),
-            label: 'Jelajah',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book_rounded),
-            label: 'Belajar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights_rounded),
-            label: 'Progres',
-          ),
-        ],
       ),
     );
   }

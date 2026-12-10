@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../models/local_profile.dart';
+import '../../models/user_profile.dart';
 import '../../services/auth_service.dart';
 import 'account_form_screen.dart';
-
-typedef LocalProfileCallback = Future<void> Function(LocalProfile profile);
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({
     super.key,
     required this.onAuthenticated,
-    AuthService? authService,
-  }) : _authService = authService;
+    this._authService,
+  });
 
-  final LocalProfileCallback onAuthenticated;
+  final UserProfileCallback onAuthenticated;
   final AuthService? _authService;
 
   @override
@@ -27,10 +25,10 @@ class RegisterScreen extends StatelessWidget {
   const RegisterScreen({
     super.key,
     required this.onAuthenticated,
-    AuthService? authService,
-  }) : _authService = authService;
+    this._authService,
+  });
 
-  final LocalProfileCallback onAuthenticated;
+  final UserProfileCallback onAuthenticated;
   final AuthService? _authService;
 
   @override

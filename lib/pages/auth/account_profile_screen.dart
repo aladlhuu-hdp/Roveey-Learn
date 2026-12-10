@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
-import '../../models/local_profile.dart';
+import '../../core/utils/date_formatter.dart';
+import '../../models/user_profile.dart';
 import '../../widgets/common/note_card.dart';
+import 'widgets/profile_identity_card.dart';
 
 class AccountProfileScreen extends StatefulWidget {
   const AccountProfileScreen({
@@ -12,8 +13,8 @@ class AccountProfileScreen extends StatefulWidget {
     required this.onSignOut,
   });
 
-  final LocalProfile profile;
-  final Future<LocalProfile> Function(String name) onNameChanged;
+  final UserProfile profile;
+  final Future<UserProfile> Function(String name) onNameChanged;
   final Future<void> Function() onSignOut;
 
   @override
@@ -21,7 +22,7 @@ class AccountProfileScreen extends StatefulWidget {
 }
 
 class _AccountProfileScreenState extends State<AccountProfileScreen> {
-  late LocalProfile _profile = widget.profile;
+  late UserProfile _profile = widget.profile;
   bool _isSaving = false;
 
   Future<void> _editName() async {
@@ -60,11 +61,10 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
     }
   }
 
-  String _memberSince() {
-    final date = DateTime.tryParse(_profile.createdAt)?.toLocal();
-    if (date == null) return 'Tanggal tidak tersedia';
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-  }
+  String _memberSince() => DateFormatter.formatDdMmYyyy(
+        _profile.createdAt,
+        fallback: 'Tanggal tidak tersedia',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -76,52 +76,9 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
           child: ListView(
             padding: const EdgeInsets.all(22),
             children: <Widget>[
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.paper,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.line),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 25,
-                      backgroundColor: AppColors.surfaceGreenLight,
-                      child: Text(
-                        _profile.name.isEmpty ? '?' : _profile.name[0].toUpperCase(),
-                        style: const TextStyle(
-                          color: AppColors.forest,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            _profile.name,
-                            style: const TextStyle(
-                              color: AppColors.ink,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(_profile.email,
-                              style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-                          const SizedBox(height: 12),
-                          Text('Bergabung ${_memberSince()}',
-                              style: const TextStyle(color: AppColors.muted, fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              ProfileIdentityCard(
+                profile: _profile,
+                memberSinceText: _memberSince(),
               ),
               const SizedBox(height: 17),
               OutlinedButton.icon(

@@ -17,7 +17,6 @@ export 'core/constants/app_constants.dart';
 export 'core/theme/app_theme.dart';
 export 'models/explorer_topic.dart';
 export 'models/learning_module.dart';
-export 'models/local_profile.dart';
 export 'models/protocol_step.dart';
 export 'models/quiz_question.dart';
 export 'models/user_profile.dart';

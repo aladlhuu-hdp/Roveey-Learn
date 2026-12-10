@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../models/user_profile.dart';
 import '../../pages/auth/login_screen.dart';
 
 class AuthGate extends StatelessWidget {
@@ -16,7 +17,7 @@ class AuthGate extends StatelessWidget {
   final Widget child;
   final Widget? guestFallback;
   final String? featureName;
-  final LocalProfileCallback? onLoginSuccess;
+  final UserProfileCallback? onLoginSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +41,7 @@ class AuthGatePromptCard extends StatelessWidget {
   });
 
   final String featureName;
-  final LocalProfileCallback? onLoginSuccess;
+  final UserProfileCallback? onLoginSuccess;
 
   @override
   Widget build(BuildContext context) {
@@ -139,16 +140,16 @@ class GuestBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E7),
+        color: AppColors.guestBannerBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFD599)),
+        border: Border.all(color: AppColors.guestBannerBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           const Icon(
             Icons.info_outline_rounded,
-            color: Color(0xFFB45309),
+            color: AppColors.guestBannerBody,
             size: 22,
           ),
           const SizedBox(width: 10),
@@ -162,7 +163,7 @@ class GuestBanner extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 12,
-                    color: Color(0xFF92400E),
+                    color: AppColors.guestBannerTitle,
                   ),
                 ),
                 SizedBox(height: 2),
@@ -170,7 +171,7 @@ class GuestBanner extends StatelessWidget {
                   'Masuk atau buat akun agar progres belajar dan kuis tersimpan.',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFFB45309),
+                    color: AppColors.guestBannerBody,
                     height: 1.3,
                   ),
                 ),
@@ -205,7 +206,7 @@ class RequireLogin {
     required bool isAuthenticated,
     required String featureName,
     required VoidCallback onAuthenticatedAction,
-    LocalProfileCallback? onLoginSuccess,
+    UserProfileCallback? onLoginSuccess,
   }) {
     if (isAuthenticated) {
       onAuthenticatedAction();
@@ -251,6 +252,27 @@ class RequireLogin {
           ),
         ),
       ),
+    );
+  }
+
+  static void ensureAuthenticated(
+    BuildContext context, {
+    required bool isAuthenticated,
+    required String featureName,
+    required UserProfileCallback onActivateProfile,
+    required VoidCallback onReady,
+  }) {
+    guard(
+      context,
+      isAuthenticated: isAuthenticated,
+      featureName: featureName,
+      onAuthenticatedAction: onReady,
+      onLoginSuccess: (profile) async {
+        await onActivateProfile(profile);
+        if (context.mounted) {
+          onReady();
+        }
+      },
     );
   }
 }
