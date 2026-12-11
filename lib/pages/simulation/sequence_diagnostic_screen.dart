@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../widgets/common/feedback_card.dart';
 import 'field_activity_scaffold.dart';
+import 'widgets/diagnostic_step_tile.dart';
 
 class SequenceDiagnosticScreen extends StatefulWidget {
   const SequenceDiagnosticScreen({super.key, this.onComplete});
@@ -13,8 +14,6 @@ class SequenceDiagnosticScreen extends StatefulWidget {
 }
 
 class _SequenceDiagnosticScreenState extends State<SequenceDiagnosticScreen> {
-  final Set<int> _selectedPositions = <int>{};
-  bool _checked = false;
   static const List<String> _diagnosticSteps = <String>[
     'Analisis elevasi substrat dan rentang pasang',
     'Catat salinitas awal air pori pascatanam',
@@ -23,17 +22,29 @@ class _SequenceDiagnosticScreenState extends State<SequenceDiagnosticScreen> {
   ];
   static const Set<int> _misplacedPositions = <int>{1, 3};
 
+  final Set<int> _selectedPositions = <int>{};
+  bool _checked = false;
+
+  bool get _isSelectionCorrect =>
+      _selectedPositions.length == _misplacedPositions.length &&
+      _selectedPositions.containsAll(_misplacedPositions);
+
   void _check() {
-    final correct = _selectedPositions.length == _misplacedPositions.length &&
-        _selectedPositions.containsAll(_misplacedPositions);
     setState(() => _checked = true);
-    widget.onComplete?.call(correct);
+    widget.onComplete?.call(_isSelectionCorrect);
+  }
+
+  String? _misplacedHintForIndex(int index) {
+    if (!_misplacedPositions.contains(index)) return null;
+    return index == 1
+        ? 'Pindahkan ke setelah penanaman: salinitas dasar dicatat setelah propagul terpasang.'
+        : 'Pindahkan sebelum memasang ajir: lubang tanam perlu disiapkan lebih dahulu.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final correct = _selectedPositions.length == _misplacedPositions.length &&
-        _selectedPositions.containsAll(_misplacedPositions);
+    final correct = _isSelectionCorrect;
+
     return FieldActivityScaffold(
       title: 'Diagnostik urutan',
       stepLabel: 'Langkah 5 dari 5 · Protokol lapangan',
@@ -79,12 +90,15 @@ class _SequenceDiagnosticScreenState extends State<SequenceDiagnosticScreen> {
           ...List<Widget>.generate(_diagnosticSteps.length, (index) {
             final selected = _selectedPositions.contains(index);
             final misplaced = _misplacedPositions.contains(index);
-            final reveal = _checked;
-            final correctMark = reveal && !misplaced;
-            final wrongMark = reveal && misplaced;
             return Padding(
               padding: const EdgeInsets.only(bottom: 9),
-              child: InkWell(
+              child: DiagnosticStepTile(
+                index: index,
+                stepText: _diagnosticSteps[index],
+                selected: selected,
+                misplaced: misplaced,
+                checked: _checked,
+                misplacedHint: _misplacedHintForIndex(index),
                 onTap: _checked
                     ? null
                     : () => setState(() {
@@ -94,100 +108,6 @@ class _SequenceDiagnosticScreenState extends State<SequenceDiagnosticScreen> {
                             _selectedPositions.add(index);
                           }
                         }),
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding: const EdgeInsets.all(13),
-                  decoration: BoxDecoration(
-                    color: wrongMark
-                        ? AppColors.errorBgSoft
-                        : correctMark
-                            ? AppColors.seaMist
-                            : selected
-                                ? AppColors.seaMist
-                                : AppColors.paper,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: wrongMark
-                          ? AppColors.errorBorderAlt
-                          : correctMark
-                              ? AppColors.forest
-                              : selected
-                                  ? AppColors.forest
-                                  : AppColors.line,
-                      width: selected || reveal ? 1.3 : 1,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Container(
-                        width: 27,
-                        height: 27,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: wrongMark
-                              ? AppColors.error
-                              : correctMark
-                                  ? AppColors.forest
-                                  : AppColors.seaMist,
-                          shape: BoxShape.circle,
-                        ),
-                        child: reveal
-                            ? Icon(
-                                wrongMark ? Icons.priority_high_rounded : Icons.check_rounded,
-                                color: Colors.white,
-                                size: 16,
-                              )
-                            : Text(
-                                '${index + 1}',
-                                style: const TextStyle(
-                                  color: AppColors.forest,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 11,
-                                ),
-                              ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              _diagnosticSteps[index],
-                              style: const TextStyle(
-                                color: AppColors.ink,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                height: 1.35,
-                              ),
-                            ),
-                            if (reveal && misplaced) ...<Widget>[
-                              const SizedBox(height: 6),
-                              Text(
-                                index == 1
-                                    ? 'Pindahkan ke setelah penanaman: salinitas dasar dicatat setelah propagul terpasang.'
-                                    : 'Pindahkan sebelum memasang ajir: lubang tanam perlu disiapkan lebih dahulu.',
-                                style: const TextStyle(
-                                  color: AppColors.errorDark,
-                                  fontSize: 10.5,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (!_checked)
-                        Icon(
-                          selected
-                              ? Icons.check_box_rounded
-                              : Icons.check_box_outline_blank_rounded,
-                          color: selected ? AppColors.forest : AppColors.muted,
-                          size: 20,
-                        ),
-                    ],
-                  ),
-                ),
               ),
             );
           }),

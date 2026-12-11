@@ -17,9 +17,6 @@ class QuizQuestion {
   final int orderIndex;
   final bool isActive;
 
-  String get question => questionText;
-  List<String> get answers => options;
-
   factory QuizQuestion.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['options'];
     List<String> parsedOptions = <String>[];

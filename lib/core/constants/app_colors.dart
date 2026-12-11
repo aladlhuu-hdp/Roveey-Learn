@@ -26,6 +26,16 @@ abstract final class AppColors {
   static const Color surfaceNeutralCard = Color(0xFFF0F1EC);
   static const Color surfaceCardMuted = Color(0xFFF0F0E6);
   static const Color surfaceCardAlt = Color(0xFFE8F0DF);
+  static const Color actionExploreTint = Color(0xFFE1F0DB);
+  static const Color actionSimulationTint = Color(0xFFDDEFF0);
+  static const Color progressIconTint = Color(0xFFE7F0D9);
+  static const Color disabledBannerBg = Color(0xFFF0F0F2);
+  static const Color moduleBadgeBg = Color(0xFFE3EFD9);
+  static const Color takeawayCardBg = Color(0xFFE7F0DF);
+  static const Color moduleCompletedIconBg = Color(0xFFE1EFDA);
+  static const Color wideButtonIconBg = Color(0xFFE5EFDB);
+  static const Color heroSubtext = Color(0xFFD1E0D4);
+  static const Color quizPromptSubtext = Color(0xFFD4E2D6);
 
   // Accents, borders, badges
   static const Color borderGreen = Color(0xFFBBD6B1);
@@ -35,6 +45,29 @@ abstract final class AppColors {
   static const Color goldAccent = Color(0xFFB48A23);
   static const Color cardOutline = Color(0xFFD8E4D6);
   static const Color neutralBorder = Color(0xFFDCE4DF);
+  static const Color badgeLockedIconBg = Color(0xFFEDEFE8);
+  static const Color badgeLockedIcon = Color(0xFF9BA39A);
+  static const Color certificateUnlockedBg = Color(0xFFE8F0DC);
+  static const Color certificateLockedBg = Color(0xFFEAECE4);
+
+  // Option tiles, quiz evaluations, and feedback banners
+  static const Color optionSelectedBg = Color(0xFFE8F2E2);
+  static const Color optionSelectedQuizBg = Color(0xFFE7F1E1);
+  static const Color optionCorrectSimBg = Color(0xFFE5F2DF);
+  static const Color optionWrongLessonBg = Color(0xFFFFF0E9);
+  static const Color optionBadgeBg = Color(0xFFECEFE5);
+  static const Color optionBadgeLessonBg = Color(0xFFF0F0E8);
+  static const Color evalCorrectBg = Color(0xFFF0F7ED);
+  static const Color evalWrongBg = Color(0xFFFFF2ED);
+  static const Color feedbackCorrectBg = Color(0xFFE5F1DE);
+  static const Color feedbackCorrectBorder = Color(0xFFC5DDB8);
+  static const Color feedbackWrongBorder = Color(0xFFF0CFBE);
+
+  // Guest banner tokens
+  static const Color guestBannerBg = Color(0xFFFFF8E7);
+  static const Color guestBannerBorder = Color(0xFFFFD599);
+  static const Color guestBannerTitle = Color(0xFF92400E);
+  static const Color guestBannerBody = Color(0xFFB45309);
 
   // Status, error, feedback
   static const Color error = Color(0xFFB85C4A);
@@ -49,4 +82,5 @@ abstract final class AppColors {
   // Instrument / Refractometer
   static const Color refractometerBorder = Color(0xFFB8D0C8);
   static const Color refractometerInnerBorder = Color(0xFF9ABAB2);
+  static const Color refractometerLensLight = Color(0xFFF7F6F0);
 }

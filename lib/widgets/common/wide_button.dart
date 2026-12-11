@@ -37,7 +37,7 @@ class WideButton extends StatelessWidget {
                 width: 43,
                 height: 43,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5EFDB),
+                  color: AppColors.wideButtonIconBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(icon, color: AppColors.forest, size: 23),
