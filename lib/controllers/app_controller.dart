@@ -10,14 +10,12 @@ import '../services/auth_service.dart';
 import '../services/progress_service.dart';
 
 class AppController extends ChangeNotifier {
-  AppController({
-    required AuthService authService,
-    required ProgressService progressService,
-    LearningRepository? learningRepository,
-  }) : _authService = authService,
-        _progressService = progressService,
-        _learningRepository =
-            learningRepository ?? SupabaseLearningRepository();
+AppController({
+  required this._authService,
+  required this._progressService,
+  LearningRepository? learningRepository,
+}) : _learningRepository =
+          learningRepository ?? SupabaseLearningRepository();
 
   final AuthService _authService;
   final ProgressService _progressService;
