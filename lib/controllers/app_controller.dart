@@ -9,15 +9,14 @@ import '../services/progress_service.dart';
 
 class AppController extends ChangeNotifier {
   AppController({
-    required AuthService authService,
-    required ProgressService progressService,
+    required this.authService,
+    required this.progressService,
     LearningRepository? learningRepository,
-  })  : _authService = authService,
-        _progressService = progressService,
-        _learningRepository = learningRepository ?? SupabaseLearningRepository();
+  }) : _learningRepository =
+            learningRepository ?? SupabaseLearningRepository();
 
-  final AuthService _authService;
-  final ProgressService _progressService;
+  final AuthService authService;
+  final ProgressService progressService;
   final LearningRepository _learningRepository;
 
   int _tab = 0;
@@ -85,11 +84,11 @@ class AppController extends ChangeNotifier {
         debugPrint('AppController: gagal memuat modul dari repository: $e');
       }
 
-      final activeProfile = await _authService.currentProfile();
-      final welcomeCompleted = await _progressService.hasCompletedWelcome();
+      final activeProfile = await authService.currentProfile();
+      final welcomeCompleted = await progressService.hasCompletedWelcome();
 
       try {
-        final savedTopics = await _progressService.getExploredTopics();
+        final savedTopics = await progressService.getExploredTopics();
         _exploredTopics
           ..clear()
           ..addAll(savedTopics);
@@ -119,7 +118,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> _loadServerProgress(UserProfile userProfile) async {
     try {
-      final data = await _progressService.loadProgress(userProfile);
+      final data = await progressService.loadProgress(userProfile);
       _completedModules
         ..clear()
         ..addAll(data.completedModules);
@@ -140,7 +139,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> continueAsGuest() async {
-    await _progressService.setCompletedWelcome(true);
+    await progressService.setCompletedWelcome(true);
     _hasCompletedWelcome = true;
     _profile = null;
     _completedModules.clear();
@@ -151,7 +150,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> activateProfile(UserProfile newProfile) async {
-    await _progressService.setCompletedWelcome(true);
+    await progressService.setCompletedWelcome(true);
     _profile = newProfile;
     _hasCompletedWelcome = true;
     _isLoading = true;
@@ -170,14 +169,14 @@ class AppController extends ChangeNotifier {
 
   Future<UserProfile> updateProfileName(String name) async {
     if (_profile == null) throw Exception('Profil tidak ditemukan.');
-    final updated = await _authService.updateName(_profile!, name);
+    final updated = await authService.updateName(_profile!, name);
     _profile = updated;
     notifyListeners();
     return updated;
   }
 
   Future<void> signOut() async {
-    await _authService.signOut();
+    await authService.signOut();
     _profile = null;
     _completedModules.clear();
     _quizScore = null;
@@ -191,7 +190,7 @@ class AppController extends ChangeNotifier {
   Future<void> completeModule(int moduleId) async {
     if (!isAuthenticated) return;
 
-    final response = await _progressService.completeModule(moduleId);
+    final response = await progressService.completeModule(moduleId);
     if (response['success'] == true) {
       _completedModules.add(moduleId);
       notifyListeners();
@@ -211,7 +210,7 @@ class AppController extends ChangeNotifier {
     int? moduleId,
     required List<Map<String, dynamic>> answers,
   }) async {
-    final result = await _progressService.submitQuiz(
+    final result = await progressService.submitQuiz(
       quizType: quizType,
       moduleId: moduleId,
       answers: answers,
@@ -234,7 +233,7 @@ class AppController extends ChangeNotifier {
   Future<CertificateData?> tryIssueCertificate() async {
     if (!isAuthenticated) return null;
     try {
-      final cert = await _progressService.issueCertificate();
+      final cert = await progressService.issueCertificate();
       _certificate = cert;
       notifyListeners();
       return cert;
@@ -254,7 +253,7 @@ class AppController extends ChangeNotifier {
     Map<String, dynamic>? payload,
   }) async {
     if (!isAuthenticated) return;
-    await _progressService.recordSimulationAttempt(
+    await progressService.recordSimulationAttempt(
       simulationType: simulationType,
       moduleId: moduleId,
       isSuccess: isSuccess,
@@ -266,7 +265,7 @@ class AppController extends ChangeNotifier {
 
   void exploreTopic(String id) {
     if (_exploredTopics.add(id)) {
-      _progressService.saveExploredTopic(id);
+      progressService.saveExploredTopic(id);
       notifyListeners();
     }
   }

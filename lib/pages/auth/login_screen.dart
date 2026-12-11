@@ -9,17 +9,17 @@ class LoginScreen extends StatelessWidget {
   const LoginScreen({
     super.key,
     required this.onAuthenticated,
-    AuthService? authService,
-  }) : _authService = authService;
+    this.authService,
+  });
 
   final LocalProfileCallback onAuthenticated;
-  final AuthService? _authService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) => AccountFormScreen(
         isRegister: false,
         onAuthenticated: onAuthenticated,
-        authService: _authService,
+        authService: authService,
       );
 }
 
@@ -27,16 +27,16 @@ class RegisterScreen extends StatelessWidget {
   const RegisterScreen({
     super.key,
     required this.onAuthenticated,
-    AuthService? authService,
-  }) : _authService = authService;
+    this.authService,
+  });
 
   final LocalProfileCallback onAuthenticated;
-  final AuthService? _authService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) => AccountFormScreen(
         isRegister: true,
         onAuthenticated: onAuthenticated,
-        authService: _authService,
+        authService: authService,
       );
 }
