@@ -27,7 +27,18 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _animation = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
+    _animation = AnimationController(vsync: this, duration: const Duration(seconds: 8));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _animation.stop();
+    } else if (!_animation.isAnimating) {
+      _animation.repeat();
+    }
   }
 
   @override
@@ -54,12 +65,28 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
             return Stack(
               fit: StackFit.expand,
               children: <Widget>[
-                AnimatedBuilder(
-                  animation: _animation,
-                  builder: (context, _) => CustomPaint(
-                    painter: MangroveScenePainter(
-                      phase: _animation.value,
-                      compact: widget.compact,
+                ExcludeSemantics(
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      isComplex: true,
+                      willChange: false,
+                      painter: MangroveBackgroundPainter(compact: widget.compact),
+                    ),
+                  ),
+                ),
+                ExcludeSemantics(
+                  child: RepaintBoundary(
+                    child: AnimatedBuilder(
+                      animation: _animation,
+                      builder: (context, _) => CustomPaint(
+                        isComplex: true,
+                        willChange: true,
+                        painter: MangroveScenePainter(
+                          phase: _animation.value,
+                          compact: widget.compact,
+                          drawBackground: false,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -67,7 +94,10 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
                   ...explorerTopics.map((topic) => Positioned(
                         left: w * topic.x - 24,
                         top: h * topic.y - 24,
-                        child: HotspotButton(icon: topic.icon, onTap: () => _openTopic(topic)),
+                        child: HotspotButton(
+                          icon: topic.icon,
+                          onTap: () => _openTopic(topic),
+                        ),
                       )),
                 if (widget.showHotspots)
                   Positioned(
@@ -76,7 +106,7 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.88),
+                        color: Colors.white.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: const Row(
@@ -88,7 +118,7 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
                             style: TextStyle(
                               color: AppColors.forest,
                               fontWeight: FontWeight.w600,
-                              fontSize: 9,
+                              fontSize: 11,
                             ),
                           ),
                         ],
@@ -107,9 +137,16 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
 }
 
 class HotspotButton extends StatefulWidget {
-  const HotspotButton({super.key, required this.icon, required this.onTap});
+  const HotspotButton({
+    super.key,
+    required this.icon,
+    required this.onTap,
+    this.semanticLabel,
+  });
+
   final IconData icon;
   final VoidCallback onTap;
+  final String? semanticLabel;
 
   @override
   State<HotspotButton> createState() => _HotspotButtonState();
@@ -121,7 +158,18 @@ class _HotspotButtonState extends State<HotspotButton> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
-    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1650))..repeat();
+    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1650));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    if (disableAnimations) {
+      _pulse.stop();
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat();
+    }
   }
 
   @override
@@ -132,56 +180,65 @@ class _HotspotButtonState extends State<HotspotButton> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: AnimatedBuilder(
-        animation: _pulse,
-        builder: (context, _) {
-          final value = _pulse.value;
-          final scale = 0.78 + value * 0.48;
-          return Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              Container(
-                width: 42.0 * scale,
-                height: 42.0 * scale,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accentMint.withValues(alpha: (1.0 - value) * 0.23),
-                  border: Border.all(
-                    color: AppColors.forest.withValues(alpha: (1.0 - value) * 0.38),
-                    width: 1.2,
-                  ),
-                ),
-              ),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: widget.onTap,
-                  customBorder: const CircleBorder(),
-                  child: Container(
-                    width: 39,
-                    height: 39,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.paper.withValues(alpha: 0.97),
-                      border: Border.all(color: AppColors.accentMint, width: 3),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: AppColors.forestDeep.withValues(alpha: 0.2),
-                          blurRadius: 10,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                    child: Icon(widget.icon, color: AppColors.forest, size: 19),
-                  ),
-                ),
+    final coreButton = Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: widget.onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 39,
+          height: 39,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.paper.withValues(alpha: 0.97),
+            border: Border.all(color: AppColors.accentMint, width: 3),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: AppColors.forestDeep.withValues(alpha: 0.2),
+                blurRadius: 10,
+                spreadRadius: 1,
               ),
             ],
-          );
-        },
+          ),
+          child: Icon(widget.icon, color: AppColors.forest, size: 19),
+        ),
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      label: widget.semanticLabel ?? 'Buka topik eksplorasi ekosistem mangrove',
+      child: RepaintBoundary(
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: AnimatedBuilder(
+            animation: _pulse,
+            child: coreButton,
+            builder: (context, child) {
+              final value = _pulse.value;
+              final scale = 0.78 + value * 0.48;
+              return Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  Container(
+                    width: 42.0 * scale,
+                    height: 42.0 * scale,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.accentMint.withValues(alpha: (1.0 - value) * 0.23),
+                      border: Border.all(
+                        color: AppColors.forest.withValues(alpha: (1.0 - value) * 0.38),
+                        width: 1.2,
+                      ),
+                    ),
+                  ),
+                  child!,
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -195,7 +252,7 @@ class SceneLabel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.forestDeep.withValues(alpha: 0.82),
+        color: AppColors.forestDeep.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(14),
       ),
       child: const Row(
@@ -205,7 +262,7 @@ class SceneLabel extends StatelessWidget {
           SizedBox(width: 6),
           Text(
             'Ekosistem pesisir',
-            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
           ),
         ],
       ),

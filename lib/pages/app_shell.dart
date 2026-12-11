@@ -330,7 +330,16 @@ class _AppShellState extends State<AppShell> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppConstants.maxContentWidth),
-            child: IndexedStack(index: controller.tab, children: pages),
+            child: IndexedStack(
+              index: controller.tab,
+              children: List<Widget>.generate(
+                pages.length,
+                (i) => TickerMode(
+                  enabled: controller.tab == i,
+                  child: pages[i],
+                ),
+              ),
+            ),
           ),
         ),
       ),

@@ -7,8 +7,10 @@ abstract final class AppTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.accentMint,
       primary: AppColors.accentMint,
+      onPrimary: AppColors.forestDeep,
       secondary: AppColors.forest,
       surface: AppColors.paper,
+      error: AppColors.errorDark,
     ).copyWith(
       onSurface: AppColors.ink,
       onSurfaceVariant: AppColors.muted,
@@ -52,27 +54,42 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.forest,
-          minimumSize: const Size(44, 44),
+          minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.forestDeep,
-        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
+        contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.paper,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.line)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.line)),
-        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.forest, width: 1.5)),
-        errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.error)),
-        focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.error, width: 1.5)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.line),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.forest, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.errorDark),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColors.errorDark, width: 1.5),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.paper,
@@ -86,10 +103,11 @@ abstract final class AppTheme {
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
+          final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
-            color: states.contains(WidgetState.selected) ? AppColors.forest : AppColors.muted,
-            fontSize: 10,
-            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w600,
+            color: isSelected ? AppColors.forest : AppColors.muted,
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           );
         }),
       ),
@@ -106,8 +124,18 @@ abstract final class AppTheme {
           fontWeight: FontWeight.w600,
           height: 1.25,
         ),
-        titleLarge: TextStyle(color: AppColors.ink, fontSize: 19, fontWeight: FontWeight.w600, height: 1.25),
-        titleMedium: TextStyle(color: AppColors.ink, fontSize: 15, fontWeight: FontWeight.w600, height: 1.3),
+        titleLarge: TextStyle(
+          color: AppColors.ink,
+          fontSize: 19,
+          fontWeight: FontWeight.w600,
+          height: 1.25,
+        ),
+        titleMedium: TextStyle(
+          color: AppColors.ink,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          height: 1.3,
+        ),
         bodyLarge: TextStyle(color: AppColors.ink, height: 1.45),
         bodyMedium: TextStyle(color: AppColors.ink, height: 1.4),
         bodySmall: TextStyle(color: AppColors.muted, height: 1.35),
