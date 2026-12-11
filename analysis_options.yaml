@@ -8,3 +8,5 @@ linter:
   rules:
     prefer_const_constructors: true
     avoid_print: true
+    prefer_final_locals: true
+    unawaited_futures: true

@@ -111,8 +111,8 @@ void main() {
       await controller.init();
 
       expect(controller.isLoading, isFalse);
-      expect(controller.errorMessage, isNotNull);
-      expect(controller.errorMessage, contains('server down'));
+      expect(controller.errorMessage, 'Gagal memuat aplikasi. Coba lagi.');
+      expect(controller.errorMessage, isNot(contains('server down')));
     });
   });
 

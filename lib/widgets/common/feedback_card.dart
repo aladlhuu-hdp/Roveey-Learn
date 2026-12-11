@@ -16,10 +16,10 @@ class FeedbackCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: correct ? const Color(0xFFE5F1DE) : AppColors.errorBg,
+        color: correct ? AppColors.feedbackCorrectBg : AppColors.errorBg,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: correct ? const Color(0xFFC5DDB8) : const Color(0xFFF0CFBE),
+          color: correct ? AppColors.feedbackCorrectBorder : AppColors.feedbackWrongBorder,
         ),
       ),
       child: Row(

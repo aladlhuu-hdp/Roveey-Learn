@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import '../core/constants/app_constants.dart';
 import '../models/learning_module.dart';
 import '../models/quiz_question.dart';
 import '../models/user_profile.dart';
@@ -9,14 +11,16 @@ import '../services/progress_service.dart';
 
 class AppController extends ChangeNotifier {
   AppController({
-    required this.authService,
-    required this.progressService,
+    required AuthService authService,
+    required ProgressService progressService,
     LearningRepository? learningRepository,
-  }) : _learningRepository =
+  }) : _authService = authService,
+        _progressService = progressService,
+        _learningRepository =
             learningRepository ?? SupabaseLearningRepository();
 
-  final AuthService authService;
-  final ProgressService progressService;
+  final AuthService _authService;
+  final ProgressService _progressService;
   final LearningRepository _learningRepository;
 
   int _tab = 0;
@@ -80,20 +84,26 @@ class AppController extends ChangeNotifier {
         if (fetchedModules.isNotEmpty) {
           _modules = fetchedModules;
         }
-      } catch (e) {
-        debugPrint('AppController: gagal memuat modul dari repository: $e');
+      } on Object catch (error) {
+        debugPrint(
+          'AppController: gagal memuat modul dari repository '
+          '(${error.runtimeType})',
+        );
       }
 
-      final activeProfile = await authService.currentProfile();
-      final welcomeCompleted = await progressService.hasCompletedWelcome();
+      final activeProfile = await _authService.currentProfile();
+      final welcomeCompleted = await _progressService.hasCompletedWelcome();
 
       try {
-        final savedTopics = await progressService.getExploredTopics();
+        final savedTopics = await _progressService.getExploredTopics();
         _exploredTopics
           ..clear()
           ..addAll(savedTopics);
-      } catch (e) {
-        debugPrint('AppController: gagal memuat topik jelajah: $e');
+      } on Object catch (error) {
+        debugPrint(
+          'AppController: gagal memuat topik jelajah '
+          '(${error.runtimeType})',
+        );
       }
 
       _profile = activeProfile;
@@ -107,9 +117,9 @@ class AppController extends ChangeNotifier {
         _preTestScore = null;
         _certificate = null;
       }
-    } catch (e) {
-      debugPrint('AppController: gagal inisialisasi: $e');
-      _errorMessage = e.toString();
+    } on Object catch (error) {
+      debugPrint('AppController: gagal inisialisasi (${error.runtimeType})');
+      _errorMessage = 'Gagal memuat aplikasi. Coba lagi.';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -118,15 +128,18 @@ class AppController extends ChangeNotifier {
 
   Future<void> _loadServerProgress(UserProfile userProfile) async {
     try {
-      final data = await progressService.loadProgress(userProfile);
+      final data = await _progressService.loadProgress(userProfile);
       _completedModules
         ..clear()
         ..addAll(data.completedModules);
       _quizScore = data.quizScore;
       _preTestScore = data.preTestScore;
       _certificate = data.certificate;
-    } catch (e) {
-      debugPrint('AppController: gagal mengambil data progres server: $e');
+    } on Object catch (error) {
+      debugPrint(
+        'AppController: gagal mengambil data progres server '
+        '(${error.runtimeType})',
+      );
       rethrow;
     }
   }
@@ -139,7 +152,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> continueAsGuest() async {
-    await progressService.setCompletedWelcome(true);
+    await _progressService.setCompletedWelcome(true);
     _hasCompletedWelcome = true;
     _profile = null;
     _completedModules.clear();
@@ -150,7 +163,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> activateProfile(UserProfile newProfile) async {
-    await progressService.setCompletedWelcome(true);
+    await _progressService.setCompletedWelcome(true);
     _profile = newProfile;
     _hasCompletedWelcome = true;
     _isLoading = true;
@@ -159,8 +172,11 @@ class AppController extends ChangeNotifier {
 
     try {
       await _loadServerProgress(newProfile);
-    } catch (e) {
-      debugPrint('AppController: gagal memuat progres profil baru: $e');
+    } on Object catch (error) {
+      debugPrint(
+        'AppController: gagal memuat progres profil baru '
+        '(${error.runtimeType})',
+      );
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -169,14 +185,14 @@ class AppController extends ChangeNotifier {
 
   Future<UserProfile> updateProfileName(String name) async {
     if (_profile == null) throw Exception('Profil tidak ditemukan.');
-    final updated = await authService.updateName(_profile!, name);
+    final updated = await _authService.updateName(_profile!, name);
     _profile = updated;
     notifyListeners();
     return updated;
   }
 
   Future<void> signOut() async {
-    await authService.signOut();
+    await _authService.signOut();
     _profile = null;
     _completedModules.clear();
     _quizScore = null;
@@ -190,14 +206,14 @@ class AppController extends ChangeNotifier {
   Future<void> completeModule(int moduleId) async {
     if (!isAuthenticated) return;
 
-    final response = await progressService.completeModule(moduleId);
+    final response = await _progressService.completeModule(moduleId);
     if (response['success'] == true) {
       _completedModules.add(moduleId);
       notifyListeners();
 
-      // Cek apakah sertifikat bisa diterbitkan otomatis jika kuis akhir >= 80%
+      // Cek apakah sertifikat bisa diterbitkan otomatis jika kuis akhir >= ambang kelulusan
       if (_completedModules.length >= _modules.length &&
-          (_quizScore ?? 0) >= 80 &&
+          (_quizScore ?? 0) >= AppConstants.quizPassingScore &&
           _certificate == null) {
         await tryIssueCertificate();
       }
@@ -210,7 +226,7 @@ class AppController extends ChangeNotifier {
     int? moduleId,
     required List<Map<String, dynamic>> answers,
   }) async {
-    final result = await progressService.submitQuiz(
+    final result = await _progressService.submitQuiz(
       quizType: quizType,
       moduleId: moduleId,
       answers: answers,
@@ -233,12 +249,15 @@ class AppController extends ChangeNotifier {
   Future<CertificateData?> tryIssueCertificate() async {
     if (!isAuthenticated) return null;
     try {
-      final cert = await progressService.issueCertificate();
+      final cert = await _progressService.issueCertificate();
       _certificate = cert;
       notifyListeners();
       return cert;
-    } catch (e) {
-      debugPrint('AppController: issue certificate info/error: $e');
+    } on Object catch (error) {
+      debugPrint(
+        'AppController: issue certificate info/error '
+        '(${error.runtimeType})',
+      );
       return null;
     }
   }
@@ -253,7 +272,7 @@ class AppController extends ChangeNotifier {
     Map<String, dynamic>? payload,
   }) async {
     if (!isAuthenticated) return;
-    await progressService.recordSimulationAttempt(
+    await _progressService.recordSimulationAttempt(
       simulationType: simulationType,
       moduleId: moduleId,
       isSuccess: isSuccess,
@@ -265,7 +284,14 @@ class AppController extends ChangeNotifier {
 
   void exploreTopic(String id) {
     if (_exploredTopics.add(id)) {
-      progressService.saveExploredTopic(id);
+      unawaited(
+        _progressService.saveExploredTopic(id).catchError((Object error) {
+          debugPrint(
+            'AppController: gagal menyimpan topik jelajah '
+            '(${error.runtimeType})',
+          );
+        }),
+      );
       notifyListeners();
     }
   }

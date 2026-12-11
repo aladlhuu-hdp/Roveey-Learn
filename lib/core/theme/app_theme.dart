@@ -89,7 +89,7 @@ abstract final class AppTheme {
           return TextStyle(
             color: states.contains(WidgetState.selected) ? AppColors.forest : AppColors.muted,
             fontSize: 10,
-            fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w600,
+            fontWeight: FontWeight.w600,
           );
         }),
       ),
