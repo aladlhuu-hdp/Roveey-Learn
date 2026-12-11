@@ -21,7 +21,7 @@
 
 | Command | Result |
 | --- | --- |
-| `flutter test` | **114 passed, 0 failed** |
+| `flutter test` | **111 passed, 0 failed** |
 | `flutter analyze` | **No issues found** |
 
 Raw logs: `test-evidence/flutter-test.log`, `test-evidence/flutter-analyze.log`.
@@ -30,11 +30,13 @@ Raw logs: `test-evidence/flutter-test.log`, `test-evidence/flutter-analyze.log`.
 
 | Layer | Location | Tests | Scope |
 | --- | --- | ---: | --- |
-| Unit | `test/unit/` | 74 | Models, error mapping, constants, controller logic |
+| Unit | `test/unit/` | 71 | Models, error mapping, constants, controller logic |
 | Widget | `test/widget/` | 37 | Auth gate, welcome/shell, explore, learn, progress, quiz, simulations, responsive layout |
 | End-to-end | `test/integration/` | 3 | Guest journey, full completion + certificate, simulation recording |
 
-Total: **114**.
+Total: **111**.
+
+> Post-merge note: after merging `main` (P4.02 refactor) into this branch, 3 `UserProfile` tests and 3 assertions in `models_test.dart` targeted APIs removed by the refactor. They were dropped (114 → 111). See BT-009 in `bug-tracking.md`.
 
 ### Unit coverage
 
@@ -64,7 +66,7 @@ Total: **114**.
 
 | Task | Evidence |
 | --- | --- |
-| P4.04 Unit tests | `test/unit/` (74 tests) |
+| P4.04 Unit tests | `test/unit/` (71 tests) |
 | P4.05 Widget tests | `test/widget/` (37 tests) |
 | P4.06 Integration tests | `test/integration/` (3 headless journeys) |
 | P4.07 Test report | This document |

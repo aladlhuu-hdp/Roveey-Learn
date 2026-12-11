@@ -4,7 +4,7 @@ Artifacts for GATE-2.
 
 | File | Description |
 | --- | --- |
-| `flutter-test.log` | Full `flutter test --reporter expanded` output (114 passed). |
+| `flutter-test.log` | Full `flutter test --reporter expanded` output (111 passed). |
 | `flutter-analyze.log` | Full `flutter analyze` output (no issues). |
 
 ## Reproduce
@@ -21,7 +21,7 @@ Expected: all tests pass and analysis reports no issues.
 
 ## Composition
 
-- Unit: `test/unit/` – 74 tests.
+- Unit: `test/unit/` – 71 tests.
 - Widget: `test/widget/` – 37 tests.
 - End-to-end (headless): `test/integration/` – 3 tests.
 
