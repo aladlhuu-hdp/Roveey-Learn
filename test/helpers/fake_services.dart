@@ -1,11 +1,29 @@
 import 'dart:async';
 import 'package:rooveylearn/main.dart';
 
+/// Test double for [AuthService] that works without a Supabase backend.
+///
+/// Optional error hooks ([registerError], [signInError], [updateNameError])
+/// allow tests to exercise failure handling paths.
 class FakeAuthService implements AuthService {
   UserProfile? _currentUser;
-  final StreamController<UserProfile?> _authStream = StreamController<UserProfile?>.broadcast();
+  final StreamController<UserProfile?> _authStream =
+      StreamController<UserProfile?>.broadcast();
 
-  FakeAuthService({UserProfile? initialUser}) : _currentUser = initialUser;
+  final Object? registerError;
+  final Object? signInError;
+  final Object? updateNameError;
+
+  int registerCalls = 0;
+  int signInCalls = 0;
+  int signOutCalls = 0;
+
+  FakeAuthService({
+    UserProfile? initialUser,
+    this.registerError,
+    this.signInError,
+    this.updateNameError,
+  }) : _currentUser = initialUser;
 
   @override
   Future<UserProfile?> currentProfile() async => _currentUser;
@@ -16,6 +34,8 @@ class FakeAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
+    registerCalls++;
+    if (registerError != null) throw registerError!;
     final user = UserProfile(
       id: 'fake-user-123',
       name: name.trim(),
@@ -32,6 +52,8 @@ class FakeAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
+    signInCalls++;
+    if (signInError != null) throw signInError!;
     final user = UserProfile(
       id: 'fake-user-123',
       name: email.split('@').first,
@@ -45,6 +67,7 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<UserProfile> updateName(UserProfile profile, String name) async {
+    if (updateNameError != null) throw updateNameError!;
     final updated = profile.copyWith(name: name.trim());
     _currentUser = updated;
     _authStream.add(updated);
@@ -53,6 +76,7 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> signOut() async {
+    signOutCalls++;
     _currentUser = null;
     _authStream.add(null);
   }
@@ -61,13 +85,32 @@ class FakeAuthService implements AuthService {
   Stream<UserProfile?> authStateChanges() => _authStream.stream;
 }
 
+typedef QuizSubmitOverride = QuizSubmitResult Function(
+  String quizType,
+  int? moduleId,
+  List<Map<String, dynamic>> answers,
+);
+
+/// In-memory [ProgressService] with configurable success, failure, and
+/// sequential-prerequisite behaviour for controller and widget tests.
 class FakeProgressService implements ProgressService {
   Set<int> completedModules;
   int? quizScore;
   int? preTestScore;
   CertificateData? certificate;
   bool welcomeCompleted;
-  final List<Map<String, dynamic>> recordedSimulations = <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> recordedSimulations =
+      <Map<String, dynamic>>[];
+
+  final Object? loadProgressError;
+  final Object? completeModuleError;
+  final Object? submitQuizError;
+  final Object? issueCertificateError;
+  final QuizSubmitOverride? submitQuizOverride;
+
+  int completeModuleCalls = 0;
+  int submitQuizCalls = 0;
+  int issueCertificateCalls = 0;
 
   FakeProgressService({
     Set<int>? completedModules,
@@ -75,10 +118,20 @@ class FakeProgressService implements ProgressService {
     this.preTestScore,
     this.certificate,
     this.welcomeCompleted = false,
-  }) : completedModules = completedModules ?? <int>{};
+    Set<String>? exploredTopics,
+    this.loadProgressError,
+    this.completeModuleError,
+    this.submitQuizError,
+    this.issueCertificateError,
+    this.submitQuizOverride,
+  })  : completedModules = completedModules ?? <int>{},
+        _exploredTopics = exploredTopics ?? <String>{};
+
+  final Set<String> _exploredTopics;
 
   @override
   Future<ProgressData> loadProgress(UserProfile? profile) async {
+    if (loadProgressError != null) throw loadProgressError!;
     if (profile == null) return ProgressData.empty();
     return ProgressData(
       completedModules: completedModules,
@@ -90,8 +143,13 @@ class FakeProgressService implements ProgressService {
 
   @override
   Future<Map<String, dynamic>> completeModule(int moduleId) async {
+    completeModuleCalls++;
+    if (completeModuleError != null) throw completeModuleError!;
     if (moduleId > 1 && !completedModules.contains(moduleId - 1)) {
-      throw Exception('Alur belajar bertahap: Anda harus menyelesaikan modul sebelumnya (Modul ${moduleId - 1}) terlebih dahulu.');
+      throw Exception(
+        'Alur belajar bertahap: Anda harus menyelesaikan modul sebelumnya '
+        '(Modul ${moduleId - 1}) terlebih dahulu.',
+      );
     }
     completedModules.add(moduleId);
     return <String, dynamic>{
@@ -106,6 +164,12 @@ class FakeProgressService implements ProgressService {
     int? moduleId,
     required List<Map<String, dynamic>> answers,
   }) async {
+    submitQuizCalls++;
+    if (submitQuizError != null) throw submitQuizError!;
+    if (submitQuizOverride != null) {
+      return submitQuizOverride!(quizType, moduleId, answers);
+    }
+
     final total = answers.isEmpty ? 5 : answers.length;
     final correct = answers.length; // Fake default: all answers considered correct
     final score = (correct / total * 100).round();
@@ -135,10 +199,13 @@ class FakeProgressService implements ProgressService {
   }
 
   @override
-  Future<CertificateData?> getCertificate(UserProfile profile) async => certificate;
+  Future<CertificateData?> getCertificate(UserProfile profile) async =>
+      certificate;
 
   @override
   Future<CertificateData> issueCertificate() async {
+    issueCertificateCalls++;
+    if (issueCertificateError != null) throw issueCertificateError!;
     final cert = CertificateData(
       certificateId: 'fake-cert-uuid',
       certificateNumber: 'ROOVEY-20261018-ABC123',
@@ -177,24 +244,30 @@ class FakeProgressService implements ProgressService {
     welcomeCompleted = completed;
   }
 
-  final Set<String> _fakeExploredTopics = <String>{};
-
   @override
-  Future<Set<String>> getExploredTopics() async => _fakeExploredTopics;
+  Future<Set<String>> getExploredTopics() async => _exploredTopics;
 
   @override
   Future<void> saveExploredTopic(String topicId) async {
-    _fakeExploredTopics.add(topicId);
+    _exploredTopics.add(topicId);
   }
 }
 
+/// In-memory [LearningRepository] with optional failure injection for
+/// exercising repository fallback/error handling.
 class FakeLearningRepository implements LearningRepository {
   final List<LearningModule> modules;
   final List<QuizQuestion> questions;
+  final Object? getModulesError;
+  final Object? getMaterialsError;
+  final Object? getQuizQuestionsError;
 
   FakeLearningRepository({
     List<LearningModule>? modules,
     List<QuizQuestion>? questions,
+    this.getModulesError,
+    this.getMaterialsError,
+    this.getQuizQuestionsError,
   })  : modules = modules ?? defaultLearningModules,
         questions = questions ??
             const <QuizQuestion>[
@@ -214,7 +287,8 @@ class FakeLearningRepository implements LearningRepository {
                 id: '55555555-5555-5555-5555-555555555511',
                 quizType: 'module',
                 moduleId: 1,
-                questionText: 'Ciri utama lingkungan tempat hidup mangrove adalah...',
+                questionText:
+                    'Ciri utama lingkungan tempat hidup mangrove adalah...',
                 options: <String>[
                   'Tergenang air tawar sepanjang tahun',
                   'Dipengaruhi pasang surut air laut dan bersubstrat lumpur',
@@ -226,7 +300,8 @@ class FakeLearningRepository implements LearningRepository {
               QuizQuestion(
                 id: '22222222-2222-2222-2222-222222222201',
                 quizType: 'final',
-                questionText: 'Apa yang membuat mangrove penting bagi ekosistem pesisir?',
+                questionText:
+                    'Apa yang membuat mangrove penting bagi ekosistem pesisir?',
                 options: <String>[
                   'Hanya memperindah pemandangan',
                   'Menyediakan habitat dan membantu menstabilkan sedimen',
@@ -238,7 +313,8 @@ class FakeLearningRepository implements LearningRepository {
               QuizQuestion(
                 id: '22222222-2222-2222-2222-222222222202',
                 quizType: 'final',
-                questionText: 'Apa yang sebaiknya diperiksa sebelum rehabilitasi?',
+                questionText:
+                    'Apa yang sebaiknya diperiksa sebelum rehabilitasi?',
                 options: <String>[
                   'Warna seragam relawan',
                   'Jumlah bibit sebanyak-banyaknya',
@@ -250,10 +326,14 @@ class FakeLearningRepository implements LearningRepository {
             ];
 
   @override
-  Future<List<LearningModule>> getModules() async => modules;
+  Future<List<LearningModule>> getModules() async {
+    if (getModulesError != null) throw getModulesError!;
+    return modules;
+  }
 
   @override
   Future<List<LearningMaterial>> getMaterialsForModule(int moduleId) async {
+    if (getMaterialsError != null) throw getMaterialsError!;
     return <LearningMaterial>[
       LearningMaterial(
         id: 'mat-$moduleId',
@@ -271,8 +351,10 @@ class FakeLearningRepository implements LearningRepository {
     required String quizType,
     int? moduleId,
   }) async {
+    if (getQuizQuestionsError != null) throw getQuizQuestionsError!;
     return questions
-        .where((q) => q.quizType == quizType && (moduleId == null || q.moduleId == moduleId))
+        .where((q) =>
+            q.quizType == quizType && (moduleId == null || q.moduleId == moduleId))
         .toList();
   }
 
@@ -294,4 +376,3 @@ class FakeLearningRepository implements LearningRepository {
     };
   }
 }
-
