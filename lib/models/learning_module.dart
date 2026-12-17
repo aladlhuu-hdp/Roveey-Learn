@@ -189,6 +189,3 @@ const List<LearningModule> defaultLearningModules = <LearningModule>[
     ],
   ),
 ];
-
-// For backward compatibility
-const List<LearningModule> learningModules = defaultLearningModules;

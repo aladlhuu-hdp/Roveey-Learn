@@ -6,6 +6,7 @@ import '../../widgets/common/section_heading.dart';
 import '../../widgets/common/wide_button.dart';
 import '../home/home_page.dart';
 import 'widgets/learn_cards.dart';
+import 'widgets/learn_course_progress_banner.dart';
 
 export 'widgets/learn_cards.dart' show ModuleCard, ActivityLaunchCard;
 
@@ -61,60 +62,10 @@ class LearnPage extends StatelessWidget {
                 style: TextStyle(color: AppColors.muted, fontSize: 13, height: 1.5),
               ),
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(17),
-                decoration: BoxDecoration(
-                  color: AppColors.forestDeep,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Container(
-                      width: 50,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: AppColors.accentMint.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.route_rounded, color: AppColors.accentMint, size: 26),
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          const Text(
-                            'DASAR PENGELOLAAN MANGROVE',
-                            style: TextStyle(
-                              color: AppColors.accentMint,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            '$done dari $total modul selesai',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(9),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 6,
-                              color: AppColors.accentMint,
-                              backgroundColor: Colors.white24,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              LearnCourseProgressBanner(
+                completedCount: done,
+                totalCount: total,
+                progress: progress,
               ),
               const SizedBox(height: 24),
               PreTestBanner(score: preTestScore, onTap: onOpenPreTest),

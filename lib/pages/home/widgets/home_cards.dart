@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../models/learning_module.dart';
 import '../../../widgets/mangrove_scene/mangrove_scene.dart';
 
 class HeroExploreCard extends StatelessWidget {
@@ -56,7 +55,7 @@ class HeroExploreCard extends StatelessWidget {
                       ),
                       SizedBox(height: 7),
                       Text('Amati, sentuh, dan temukan.',
-                          style: TextStyle(color: Color(0xFFD1E0D4), fontSize: 12)),
+                          style: TextStyle(color: AppColors.heroSubtext, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -94,10 +93,12 @@ class ProgressCard extends StatelessWidget {
     super.key,
     required this.progress,
     required this.completedCount,
+    this.totalModules = 5,
   });
 
   final double progress;
   final int completedCount;
+  final int totalModules;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +116,7 @@ class ProgressCard extends StatelessWidget {
                 width: 47,
                 height: 47,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE7F0D9),
+                  color: AppColors.progressIconTint,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.terrain_rounded, color: AppColors.forest, size: 25),
@@ -129,7 +130,7 @@ class ProgressCard extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     const SizedBox(height: 4),
                     Text(
-                      '$completedCount dari ${learningModules.length} modul selesai',
+                      '$completedCount dari $totalModules modul selesai',
                       style: const TextStyle(color: AppColors.muted, fontSize: 12),
                     ),
                   ],
@@ -278,7 +279,7 @@ class QuizBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: enabled ? AppColors.paper : const Color(0xFFF0F0F2),
+      color: enabled ? AppColors.paper : AppColors.disabledBannerBg,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

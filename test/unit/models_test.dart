@@ -27,8 +27,6 @@ void main() {
       expect(question.options, <String>['A', 'B', 'C']);
       expect(question.orderIndex, 3);
       expect(question.isActive, isFalse);
-      expect(question.question, question.questionText);
-      expect(question.answers, question.options);
     });
 
     test('applies defaults for missing fields', () {
@@ -241,7 +239,6 @@ void main() {
   group('Default content catalog', () {
     test('ships five ordered modules', () {
       expect(defaultLearningModules, hasLength(5));
-      expect(learningModules, same(defaultLearningModules));
       for (var i = 0; i < defaultLearningModules.length; i++) {
         expect(defaultLearningModules[i].id, i + 1);
         expect(defaultLearningModules[i].orderIndex, i + 1);
@@ -272,38 +269,6 @@ void main() {
   });
 
   group('UserProfile', () {
-    test('toMap trims name and lowercases email', () {
-      const profile = UserProfile(
-        id: 'u-1',
-        name: '  Budi  ',
-        email: '  BUDI@Pesisir.ORG ',
-        createdAt: '2026-01-01',
-      );
-
-      expect(profile.toMap(), <String, dynamic>{
-        'id': 'u-1',
-        'name': 'Budi',
-        'email': 'budi@pesisir.org',
-        'createdAt': '2026-01-01',
-      });
-    });
-
-    test('fromMap handles camelCase and snake_case timestamps', () {
-      final camel = UserProfile.fromMap(<String, dynamic>{
-        'id': 'u-1',
-        'name': 'Budi',
-        'email': 'budi@pesisir.org',
-        'createdAt': '2026-01-01',
-      });
-      expect(camel.createdAt, '2026-01-01');
-
-      final snake = UserProfile.fromMap(<String, dynamic>{
-        'created_at': '2026-02-02',
-      });
-      expect(snake.createdAt, '2026-02-02');
-      expect(snake.id, '');
-    });
-
     test('copyWith replaces only provided fields', () {
       const profile = UserProfile(
         id: 'u-1',
@@ -315,23 +280,6 @@ void main() {
       expect(updated.name, 'Siti');
       expect(updated.id, 'u-1');
       expect(updated.email, 'budi@pesisir.org');
-    });
-
-    test('storageId falls back to normalised email when id is empty', () {
-      const withId = UserProfile(
-        id: 'u-1',
-        name: 'Budi',
-        email: 'budi@pesisir.org',
-        createdAt: '2026-01-01',
-      );
-      const withoutId = UserProfile(
-        name: 'Budi',
-        email: '  BUDI@Pesisir.ORG ',
-        createdAt: '2026-01-01',
-      );
-
-      expect(withId.storageId, 'u-1');
-      expect(withoutId.storageId, 'budi@pesisir.org');
     });
   });
 

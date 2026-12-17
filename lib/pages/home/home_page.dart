@@ -5,6 +5,7 @@ import '../../widgets/auth/auth_gate.dart';
 import '../../widgets/common/eyebrow.dart';
 import '../../widgets/common/section_heading.dart';
 import 'widgets/home_cards.dart';
+import 'widgets/home_header_bar.dart';
 
 export 'widgets/home_cards.dart'
     show PreTestBanner, QuizBanner, HeroExploreCard, ProgressCard, ActionCard;
@@ -51,81 +52,12 @@ class HomePage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
           sliver: SliverList.list(
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AppColors.forest,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.spa_rounded, color: AppColors.accentMint, size: 27),
-                  ),
-                  const SizedBox(width: 11),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          'ROOVEYLEARN',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
-                            letterSpacing: 0.4,
-                            color: AppColors.forestDeep,
-                          ),
-                        ),
-                        Text(
-                          'BELAJAR UNTUK PESISIR',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: AppColors.muted,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: AppColors.paper,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: AppColors.cardOutline),
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        const Icon(Icons.check_circle_rounded, color: AppColors.forest, size: 16),
-                        const SizedBox(width: 5),
-                        Text(
-                          '$completedCount/$effectiveTotal Modul',
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  IconButton(
-                    tooltip: 'Profil',
-                    onPressed: onAccount,
-                    visualDensity: VisualDensity.compact,
-                    icon: isGuest
-                        ? const Icon(Icons.person_outline_rounded, color: AppColors.forest)
-                        : CircleAvatar(
-                            radius: 15,
-                            backgroundColor: AppColors.surfaceGreen,
-                            child: Text(
-                              firstName![0].toUpperCase(),
-                              style: const TextStyle(
-                                color: AppColors.forest,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                  ),
-                ],
+              HomeHeaderBar(
+                completedCount: completedCount,
+                effectiveTotal: effectiveTotal,
+                isGuest: isGuest,
+                firstName: firstName,
+                onAccount: onAccount,
               ),
               const SizedBox(height: 24),
               if (isGuest) ...<Widget>[
@@ -167,7 +99,11 @@ class HomePage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 9),
-              ProgressCard(progress: progress, completedCount: completedCount),
+              ProgressCard(
+                progress: progress,
+                completedCount: completedCount,
+                totalModules: effectiveTotal,
+              ),
               const SizedBox(height: 25),
               const SectionHeading(
                 title: 'Pilih aktivitas',
@@ -181,7 +117,7 @@ class HomePage extends StatelessWidget {
                       icon: Icons.explore_rounded,
                       title: 'Jelajah',
                       detail: 'Temukan rahasia mangrove',
-                      tint: const Color(0xFFE1F0DB),
+                      tint: AppColors.actionExploreTint,
                       onTap: onExplore,
                     ),
                   ),
@@ -191,7 +127,7 @@ class HomePage extends StatelessWidget {
                       icon: Icons.psychology_alt_rounded,
                       title: 'Simulasi',
                       detail: 'Ambil keputusan lapangan',
-                      tint: const Color(0xFFDDEFF0),
+                      tint: AppColors.actionSimulationTint,
                       onTap: onSimulation,
                     ),
                   ),

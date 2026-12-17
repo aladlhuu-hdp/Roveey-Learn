@@ -11,26 +11,6 @@ class UserProfile {
   final String email;
   final String createdAt;
 
-  String get storageId => id.isNotEmpty ? id : email.trim().toLowerCase();
-
-  Map<String, dynamic> toMap() {
-    return <String, dynamic>{
-      'id': id,
-      'name': name.trim(),
-      'email': email.trim().toLowerCase(),
-      'createdAt': createdAt,
-    };
-  }
-
-  factory UserProfile.fromMap(Map<String, dynamic> map) {
-    return UserProfile(
-      id: map['id']?.toString() ?? '',
-      name: map['name']?.toString() ?? '',
-      email: map['email']?.toString() ?? '',
-      createdAt: map['createdAt']?.toString() ?? map['created_at']?.toString() ?? '',
-    );
-  }
-
   UserProfile copyWith({
     String? id,
     String? name,
@@ -46,5 +26,5 @@ class UserProfile {
   }
 }
 
-typedef LocalProfile = UserProfile;
+typedef UserProfileCallback = Future<void> Function(UserProfile profile);
 

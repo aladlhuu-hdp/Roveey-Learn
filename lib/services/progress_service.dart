@@ -130,24 +130,7 @@ class SupabaseProgressService implements ProgressService {
         }
       }
 
-      // 3. Ambil sertifikat aktif
-      final certRow = await _client
-          .from('certificates')
-          .select('id, certificate_number, final_score, issued_at')
-          .eq('user_id', profile.id)
-          .eq('status', 'active')
-          .maybeSingle();
-
-      CertificateData? certificate;
-      if (certRow != null) {
-        certificate = CertificateData(
-          certificateId: certRow['id'].toString(),
-          certificateNumber: certRow['certificate_number'].toString(),
-          participantName: profile.name,
-          finalScore: (certRow['final_score'] as num).toInt(),
-          issuedAt: certRow['issued_at'].toString(),
-        );
-      }
+      final certificate = await getCertificate(profile);
 
       return ProgressData(
         completedModules: completedModules,
@@ -199,13 +182,10 @@ class SupabaseProgressService implements ProgressService {
 
     if (row == null) return null;
 
-    return CertificateData(
-      certificateId: row['id'].toString(),
-      certificateNumber: row['certificate_number'].toString(),
-      participantName: profile.name,
-      finalScore: (row['final_score'] as num).toInt(),
-      issuedAt: row['issued_at'].toString(),
-    );
+    return CertificateData.fromJson(<String, dynamic>{
+      ...Map<String, dynamic>.from(row as Map),
+      'participant_name': profile.name,
+    });
   }
 
   @override

@@ -40,7 +40,7 @@ class ModuleCard extends StatelessWidget {
                 width: 54,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: completed ? const Color(0xFFE1EFDA) : AppColors.surfaceCardMuted,
+                  color: completed ? AppColors.moduleCompletedIconBg : AppColors.surfaceCardMuted,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
@@ -57,7 +57,7 @@ class ModuleCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '0${index + 1}',
+                      (index + 1).toString().padLeft(2, '0'),
                       style: const TextStyle(
                         fontSize: 9,
                         color: AppColors.muted,

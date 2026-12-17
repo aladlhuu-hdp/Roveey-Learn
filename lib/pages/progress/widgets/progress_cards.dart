@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/date_formatter.dart';
 
 class LearningImprovementCard extends StatelessWidget {
   const LearningImprovementCard({
@@ -79,12 +80,12 @@ class BadgeCard extends StatelessWidget {
             width: 45,
             height: 45,
             decoration: BoxDecoration(
-              color: unlocked ? AppColors.surfaceGreen : const Color(0xFFEDEFE8),
+              color: unlocked ? AppColors.surfaceGreen : AppColors.badgeLockedIconBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               icon,
-              color: unlocked ? AppColors.forest : const Color(0xFF9BA39A),
+              color: unlocked ? AppColors.forest : AppColors.badgeLockedIcon,
               size: 23,
             ),
           ),
@@ -150,7 +151,7 @@ class CertificateCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: unlocked ? const Color(0xFFE8F0DC) : const Color(0xFFEAECE4),
+        color: unlocked ? AppColors.certificateUnlockedBg : AppColors.certificateLockedBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: unlocked ? AppColors.borderGreenMuted : AppColors.line),
       ),
@@ -237,8 +238,4 @@ class CertificateCard extends StatelessWidget {
   }
 }
 
-String certificateDate(String? value) {
-  final date = value == null ? null : DateTime.tryParse(value)?.toLocal();
-  if (date == null) return 'Tidak tersedia';
-  return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-}
+String certificateDate(String? value) => DateFormatter.formatDdMmYyyy(value);

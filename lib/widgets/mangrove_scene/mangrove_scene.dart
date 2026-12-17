@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/explorer_topic.dart';
+import '../../repositories/learning_repository.dart';
 import 'mangrove_scene_painter.dart';
 
 class MangroveScene extends StatefulWidget {
@@ -53,6 +55,9 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final topics = widget.showHotspots
+        ? (context.read<LearningRepository?>()?.getExplorerTopics() ?? explorerTopics)
+        : const <ExplorerTopic>[];
     return SizedBox(
       height: widget.height,
       width: double.infinity,
@@ -91,7 +96,7 @@ class _MangroveSceneState extends State<MangroveScene> with SingleTickerProvider
                   ),
                 ),
                 if (widget.showHotspots)
-                  ...explorerTopics.map((topic) => Positioned(
+                  ...topics.map((topic) => Positioned(
                         left: w * topic.x - 24,
                         top: h * topic.y - 24,
                         child: HotspotButton(

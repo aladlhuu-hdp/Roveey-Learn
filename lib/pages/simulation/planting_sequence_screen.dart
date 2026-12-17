@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/protocol_step.dart';
+import '../../repositories/learning_repository.dart';
 import '../../widgets/common/feedback_card.dart';
 import 'field_activity_scaffold.dart';
 import 'sequence_diagnostic_screen.dart';
+import 'widgets/planting_sequence_widgets.dart';
 
 class PlantingSequenceScreen extends StatefulWidget {
   const PlantingSequenceScreen({super.key, this.onComplete});
@@ -15,25 +18,44 @@ class PlantingSequenceScreen extends StatefulWidget {
 }
 
 class _PlantingSequenceScreenState extends State<PlantingSequenceScreen> {
-  late List<ProtocolStep> _steps;
+  static const List<int> _initialShuffleOrder = <int>[2, 0, 3, 1];
+  static const String _expectedSequenceKey = '0,1,2,3';
+
+  List<ProtocolStep> _sourceSteps = correctPlantingSteps;
+  late List<ProtocolStep> _steps = _buildScrambledSteps(_sourceSteps);
+  bool _initializedFromRepo = false;
   bool? _isCorrect;
 
   @override
-  void initState() {
-    super.initState();
-    _steps = <ProtocolStep>[
-      correctPlantingSteps[2],
-      correctPlantingSteps[0],
-      correctPlantingSteps[3],
-      correctPlantingSteps[1],
-    ];
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedFromRepo) {
+      final repoSteps = context.read<LearningRepository?>()?.getPlantingSteps();
+      if (repoSteps != null && repoSteps.length >= 4) {
+        _sourceSteps = repoSteps;
+        _steps = _buildScrambledSteps(_sourceSteps);
+      }
+      _initializedFromRepo = true;
+    }
+  }
+
+  List<ProtocolStep> _buildScrambledSteps(List<ProtocolStep> source) {
+    return _initialShuffleOrder.map((idx) => source[idx]).toList();
   }
 
   void _checkSequence() {
     final correct =
-        List<int>.generate(_steps.length, (index) => _steps[index].id).join(',') == '0,1,2,3';
+        List<int>.generate(_steps.length, (index) => _steps[index].id).join(',') ==
+            _expectedSequenceKey;
     setState(() => _isCorrect = correct);
     widget.onComplete?.call(correct);
+  }
+
+  void _resetSequence() {
+    setState(() {
+      _steps = _buildScrambledSteps(_sourceSteps);
+      _isCorrect = null;
+    });
   }
 
   @override
@@ -55,15 +77,7 @@ class _PlantingSequenceScreenState extends State<PlantingSequenceScreen> {
           ),
           const SizedBox(height: 4),
           TextButton.icon(
-            onPressed: () => setState(() {
-              _steps = <ProtocolStep>[
-                correctPlantingSteps[2],
-                correctPlantingSteps[0],
-                correctPlantingSteps[3],
-                correctPlantingSteps[1],
-              ];
-              _isCorrect = null;
-            }),
+            onPressed: _resetSequence,
             icon: const Icon(Icons.refresh_rounded, size: 16),
             label: const Text('Ulangi susunan'),
           ),
@@ -87,29 +101,7 @@ class _PlantingSequenceScreenState extends State<PlantingSequenceScreen> {
             style: TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.5),
           ),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.seaMist,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Row(
-              children: <Widget>[
-                Icon(Icons.water_drop_outlined, color: AppColors.forest, size: 19),
-                SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    'JENDELA IDEAL  ·  Surut terendah (0–0,4 m)',
-                    style: TextStyle(
-                      color: AppColors.forestDeep,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const TidalWindowBanner(),
           const SizedBox(height: 14),
           ReorderableListView.builder(
             shrinkWrap: true,
@@ -123,71 +115,11 @@ class _PlantingSequenceScreenState extends State<PlantingSequenceScreen> {
             }),
             itemBuilder: (context, index) {
               final step = _steps[index];
-              final correctOrder = _isCorrect == true;
-              return Container(
+              return PlantingStepReorderTile(
                 key: ValueKey<int>(step.id),
-                margin: const EdgeInsets.only(bottom: 9),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: correctOrder ? AppColors.seaMist : AppColors.paper,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: correctOrder ? AppColors.forest : AppColors.line),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Container(
-                      width: 27,
-                      height: 27,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: correctOrder ? AppColors.forest : AppColors.seaMist,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(
-                        '${index + 1}',
-                        style: TextStyle(
-                          color: correctOrder ? Colors.white : AppColors.forest,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            step.title,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.ink,
-                              fontWeight: FontWeight.w600,
-                              height: 1.35,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            step.description,
-                            style: const TextStyle(
-                              color: AppColors.muted,
-                              fontSize: 10.5,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ReorderableDragStartListener(
-                      index: index,
-                      child: const Padding(
-                        padding: EdgeInsets.only(left: 7, top: 4),
-                        child: Icon(Icons.drag_indicator_rounded, color: AppColors.muted, size: 20),
-                      ),
-                    ),
-                  ],
-                ),
+                step: step,
+                index: index,
+                isCorrectOrder: _isCorrect == true,
               );
             },
           ),

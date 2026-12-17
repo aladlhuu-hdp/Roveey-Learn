@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import '../core/constants/app_constants.dart';
 import '../models/learning_module.dart';
 import '../models/quiz_question.dart';
 import '../models/user_profile.dart';
@@ -12,8 +14,7 @@ class AppController extends ChangeNotifier {
     required this.authService,
     required this.progressService,
     LearningRepository? learningRepository,
-  }) : _learningRepository =
-            learningRepository ?? SupabaseLearningRepository();
+  }) : _learningRepository = learningRepository ?? SupabaseLearningRepository();
 
   final AuthService authService;
   final ProgressService progressService;
@@ -195,9 +196,9 @@ class AppController extends ChangeNotifier {
       _completedModules.add(moduleId);
       notifyListeners();
 
-      // Cek apakah sertifikat bisa diterbitkan otomatis jika kuis akhir >= 80%
+      // Cek apakah sertifikat bisa diterbitkan otomatis jika kuis akhir >= ambang kelulusan
       if (_completedModules.length >= _modules.length &&
-          (_quizScore ?? 0) >= 80 &&
+          (_quizScore ?? 0) >= AppConstants.quizPassingScore &&
           _certificate == null) {
         await tryIssueCertificate();
       }
@@ -265,7 +266,11 @@ class AppController extends ChangeNotifier {
 
   void exploreTopic(String id) {
     if (_exploredTopics.add(id)) {
-      progressService.saveExploredTopic(id);
+      unawaited(
+        progressService.saveExploredTopic(id).catchError((Object e) {
+          debugPrint('AppController: gagal menyimpan topik jelajah: $e');
+        }),
+      );
       notifyListeners();
     }
   }
