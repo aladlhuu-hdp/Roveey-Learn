@@ -1,90 +1,76 @@
 # Phase 4 Test Report (P4.07)
 
 - **Project:** RooveyLearn
-- **Branch:** `development-by-adhan`
-- **Date:** 2026-12-11
+- **Date:** 2027-01-01 (replaces the fake-only run of 2026-12-11)
 - **Gate:** GATE-2 Testing Ready
-- **Status:** PASSED (headless / fake-backed)
+- **Status:** PASSED for the scope below; see "Not covered"
 
 ## 1. Environment
 
 | Item | Value |
 | --- | --- |
-| Flutter | 3.47.9 (stable) |
-| Dart | 3.13.7 |
-| OS | Linux Mint 22 (6.8.0) |
-| Runner | `flutter test` (flutter_tester, headless) |
-| Backend | In-memory fakes (no live Supabase) |
-| Device | None (no Android emulator, `ANDROID_HOME` unset) |
+| Flutter / Dart | 3.47.9 (stable) / 3.13.7 |
+| Backend | Supabase local stack (CLI 3.8.0): Postgres 17, Auth, PostgREST, all 6 repo migrations |
+| Device | Android Emulator, Android 9 (API 28) x86_64, 720x1280 @ 320 dpi (360 dp wide) |
+| Emulator mode | Software CPU emulation (host has no KVM), so timings are not performance data |
 
-## 2. Commands and Results
+The hosted Supabase project was **not** used: the live tests create accounts and data.
 
-| Command | Result |
-| --- | --- |
-| `flutter test` | **111 passed, 0 failed** |
-| `flutter analyze` | **No issues found** |
+## 2. Results
 
-Raw logs: `test-evidence/flutter-test.log`, `test-evidence/flutter-analyze.log`.
+| Suite | Backend | Result | Evidence |
+| --- | --- | --- | --- |
+| `flutter analyze` | - | No issues found | `flutter-analyze.txt` |
+| `flutter test` (unit 72, widget 38, headless E2E 3) | Fakes | **113 passed** (14 live tests skipped without credentials) | `flutter-test.txt` |
+| `test/live/supabase_live_test.dart` | **Real Supabase** | **13 passed** | `live-supabase.txt` |
+| `test/live/email_confirmation_live_test.dart` | **Real Supabase**, email confirmation on | **1 passed** | `live-email-confirmation.txt` |
+| `supabase/tests/rls_verification.sql` | **Real Postgres** | **10/10 PASS** | `rls-verification.txt` |
+| `integration_test/app_live_test.dart` | **Real Supabase, Android emulator** | **1 passed** | `emulator-test.txt`, `emulator/` |
 
-## 3. Test Inventory
+## 3. Live coverage
 
-| Layer | Location | Tests | Scope |
-| --- | --- | ---: | --- |
-| Unit | `test/unit/` | 71 | Models, error mapping, constants, controller logic |
-| Widget | `test/widget/` | 37 | Auth gate, welcome/shell, explore, learn, progress, quiz, simulations, responsive layout |
-| End-to-end | `test/integration/` | 3 | Guest journey, full completion + certificate, simulation recording |
+Service level (production services, no fakes):
 
-Total: **111**.
+- Content for guests; answer key and private RPCs closed to guests.
+- Sign-up with `profiles` trigger, duplicate email, wrong password, rename, sign-out.
+- Email confirmation through the link in the delivered message.
+- Sequential modules (`P0001`), module quiz at 80% (`P0004`), pre-test persistence.
+- Final assessment prerequisite, 3-attempt limit (`P0003`), certificate issue, idempotency and public verification.
+- Progress reload from a second client, all four simulation types, isolation between users, forged writes rejected.
+- Unreachable server shows the connectivity message.
 
-> Post-merge note: after merging `main` (P4.02 refactor) into this branch, 3 `UserProfile` tests and 3 assertions in `models_test.dart` targeted APIs removed by the refactor. They were dropped (114 → 111). See BT-009 in `bug-tracking.md`.
+Emulator journey, driven through the UI with database assertions:
 
-### Unit coverage
+1. Register through the form; `profiles` row checked.
+2. Complete a module without passing its quiz; server rejection shown.
+3. Pass the quiz and complete all five modules.
+4. Record a refractometer simulation.
+5. Pass the final assessment; certificate row checked (score 100).
+6. Rebuild the app; session and progress restored from the server.
+7. Sign out, wrong password, correct password, progress still 100%.
 
-- `models_test.dart` – JSON parsing, defaults, module unlock helpers, certificate data.
-- `app_error_mapper_test.dart` – PostgREST/Auth/network/generic error translation.
-- `app_constants_test.dart` – 80% passing score, preference keys, responsive widths.
-- `app_controller_test.dart` – init, welcome, profile activation, module unlock/completion, quiz scoring, certificate, simulation recording, guest behaviour, error paths.
+The row written by the emulator run is in `emulator-database-result.txt`.
 
-### Widget coverage
-
-- `auth_gate_test.dart` – guard prompts, guest banner, login gating.
-- `welcome_and_shell_test.dart` – onboarding, guest entry, bottom navigation.
-- `explore_page_test.dart` – discovery counter, topic details, callback.
-- `learn_page_test.dart` – module list, lock states, module reader.
-- `progress_page_test.dart` – guest prompt, partial progress, certificate states.
-- `quiz_screen_test.dart` – empty bank, module quiz, final assessment.
-- `simulation_test.dart` – refractometer, planting sequence, diagnostic feedback.
-- `responsive_layout_test.dart` – 320x568, 360x640, 1600x1000 without overflow.
-
-### End-to-end coverage
-
-- Guest explores a topic and reads a learning module.
-- Authenticated user completes all five modules, earns a certificate (100%), sees 85% final score.
-- Authenticated simulation attempt is recorded with the correct simulation type.
-
-## 4. Requirement Mapping (P4.04–P4.09)
+## 4. Requirement mapping
 
 | Task | Evidence |
 | --- | --- |
-| P4.04 Unit tests | `test/unit/` (71 tests) |
-| P4.05 Widget tests | `test/widget/` (37 tests) |
-| P4.06 Integration tests | `test/integration/` (3 headless journeys) |
+| P4.04 Unit tests | `test/unit/` (72) |
+| P4.05 Widget tests | `test/widget/` (38) |
+| P4.06 Integration tests | `integration_test/` (1, device), `test/live/` (14), `test/integration/` (3, fakes) |
 | P4.07 Test report | This document |
 | P4.08 Bug tracking | `bug-tracking.md` |
-| P4.09 Evidence | `test-evidence/` |
+| P4.09 Regression | Full rerun after the fixes, `test-evidence/` |
 
-## 5. Test Harness Notes
+## 5. Not covered
 
-- All Supabase-backed services are replaced with fakes (`test/helpers/fake_services.dart`), so no network or credentials are required.
-- `MangroveScene` runs a repeating animation; tests use fixed-frame pumps (`settleFrames`) instead of `pumpAndSettle` to avoid timeouts.
-- `integration_test/` was not used because `flutter test integration_test` requires a connected device. The same end-to-end journeys run headlessly from `test/integration/app_flow_test.dart`.
+- The team's hosted Supabase project, including whether its schema matches the repo migrations and its real email delivery.
+- Physical Android devices and Android versions other than 9.
+- Session restore after the Android process is killed (step 6 rebuilds the app in the same process).
+- Losing the connection midway through a quiz on the device.
+- Three of the four simulations through the emulator UI (their database writes are covered at service level).
+- Performance and accessibility (P4.10 to P4.13).
 
-## 6. Known Limitations
+## 6. Gate decision
 
-- No live Supabase, SMTP, or certificate storage validation. See `manual-checklist.md`.
-- No Android/iOS device execution; platform channels (secure storage, deep links) are not exercised.
-- Visual regression is not covered; only layout/overflow assertions.
-
-## 7. Gate Decision
-
-GATE-2 Testing Ready: **PASSED** for the headless, fake-backed scope. Live-backend and on-device validation remain in the manual checklist.
+GATE-2 Testing Ready: **PASSED** for local Supabase and the Android emulator. Five product defects were fixed; the three open ones are low severity (`bug-tracking.md`).

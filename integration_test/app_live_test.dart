@@ -9,11 +9,14 @@ import '../test/live/live_backend.dart';
 
 const String _password = 'RahasiaUji123';
 
+/// Naikkan pada emulator tanpa akselerasi hardware.
+const int _waitSeconds = int.fromEnvironment('LIVE_TEST_WAIT_SECONDS', defaultValue: 60);
+
 SupabaseClient get _db => Supabase.instance.client;
 
 /// Menunggu respons jaringan nyata. `pumpAndSettle` tidak dipakai karena
 /// MangroveScene menjalankan animasi berulang.
-Future<void> _waitFor(WidgetTester tester, Finder finder, {int seconds = 60}) async {
+Future<void> _waitFor(WidgetTester tester, Finder finder, {int seconds = _waitSeconds}) async {
   final deadline = DateTime.now().add(Duration(seconds: seconds));
   while (DateTime.now().isBefore(deadline)) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -209,7 +212,7 @@ void main() {
     await _scrollTap(tester, find.text('Keluar dari akun'));
     await _settle(tester);
     expect(_db.auth.currentSession, isNull);
-    await _waitFor(tester, find.text('Halo, Penjaga Pesisir'), seconds: 10);
+    await _waitFor(tester, find.text('Halo, Penjaga Pesisir'));
 
     await _tap(tester, find.byTooltip('Profil'));
     await _enter(tester, 'Email', email);
@@ -225,5 +228,5 @@ void main() {
     await _waitFor(tester, find.text('Halo, Rani'));
     await _openTab(tester, 'Progres');
     await _waitFor(tester, find.text('100%'));
-  }, skip: LiveBackend.skipReason != null, timeout: const Timeout(Duration(minutes: 20)));
+  }, skip: LiveBackend.skipReason != null, timeout: const Timeout(Duration(minutes: 90)));
 }

@@ -10,10 +10,8 @@ class AppErrorMapper {
       return _mapPostgrestException(error);
     }
 
-    if (error is AuthException) {
-      return _mapAuthException(error);
-    }
-
+    // Diperiksa sebelum AuthException: gotrue membungkus error jaringan menjadi
+    // AuthRetryableFetchException.
     if (error is SocketException ||
         error is TimeoutException ||
         error.toString().contains('Failed host lookup') ||
@@ -21,6 +19,10 @@ class AppErrorMapper {
         error.toString().contains('Connection refused') ||
         error.toString().contains('Network is unreachable')) {
       return 'Gagal terhubung ke server. Periksa koneksi internet Anda dan coba lagi.';
+    }
+
+    if (error is AuthException) {
+      return _mapAuthException(error);
     }
 
     final message = error.toString();

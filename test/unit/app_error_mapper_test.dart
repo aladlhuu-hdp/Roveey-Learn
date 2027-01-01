@@ -152,6 +152,17 @@ void main() {
       );
     });
 
+    test('maps network failures wrapped by gotrue to connectivity message', () {
+      expect(
+        AppErrorMapper.toUserMessage(
+          AuthRetryableFetchException(
+            message: 'ClientException with SocketException: Connection refused',
+          ),
+        ),
+        contains('Gagal terhubung ke server'),
+      );
+    });
+
     test('maps already registered email', () {
       expect(
         AppErrorMapper.toUserMessage(

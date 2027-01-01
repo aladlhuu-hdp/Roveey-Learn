@@ -1,0 +1,3 @@
+00:00 +0: loading test/live/email_confirmation_live_test.dart
+00:00 +0: akun baru wajib konfirmasi email sebelum dianggap masuk
+00:00 +1: All tests passed!

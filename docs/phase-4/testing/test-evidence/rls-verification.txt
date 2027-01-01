@@ -1,0 +1,19 @@
+BEGIN
+psql:supabase/tests/rls_verification.sql:14: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+GRANT
+ No |                        Skenario Uji                        | Status |                                                          Keterangan                                                           
+----+------------------------------------------------------------+--------+-------------------------------------------------------------------------------------------------------------------------------
+  1 | Hak Akses Role Anon (Tabel & RPC Grants)                   | PASS   | Lolos seluruh 12 assertion: Anon diblokir dari data pengguna & RPC privat; diizinkan baca materi & verifikasi sertifikat.
+  2 | Isolasi Pengguna & Proteksi Mutasi Progress (Poin f)       | PASS   | Lolos seluruh 7 assertion: User A terisolasi dari User B; mutasi user_id, module_id, dan status completed diblokir.
+  3 | Blokir INSERT Langsung Hasil & Sertifikat                  | PASS   | Lolos seluruh 2 assertion: Klien diblokir dari INSERT langsung ke assessment_results dan certificates.
+  4 | Validasi Payload & Skor dari Bank Soal (Poin c)            | PASS   | Lolos seluruh 5 assertion: Tolak duplikat & ID asing; 1 benar dari 5 soal bank menghasilkan skor 20%.
+  5 | Penegakan Urutan Modul Bertahap                            | PASS   | Lolos seluruh 3 assertion: Melompati modul ditolak; modul 1 dan 2 selesai berurutan.
+  6 | Prasyarat 5 Modul untuk Kuis Akhir (Poin d)                | PASS   | Lolos seluruh 2 assertion: Kuis akhir ditolak saat modul < 5; diizinkan setelah kelima modul berstatus completed.
+  7 | Pembatasan 3 Percobaan Kuis Akhir / 24 Jam (Poin e)        | PASS   | Lolos seluruh 2 assertion: Percobaan ke-1 s/d 3 diizinkan; percobaan ke-4 ditolak dengan exception P0003.
+  8 | Penerbitan Sertifikat Berbasis Nilai Terbaik (Keputusan 1) | PASS   | Lolos seluruh 4 assertion: Skor 79 ditolak; skor 80 diterima; assessment_result_id tercatat; pemanggilan berulang idempotent.
+  9 | Verifikasi Publik Sertifikat Terbatas (Keputusan 4)        | PASS   | Lolos seluruh 4 assertion: Verifikasi berhasil tanpa membocorkan user_id, email, atau nilai numerik.
+ 10 | Prasyarat Lulus Kuis Modul (P0004)                         | PASS   | Lolos seluruh 4 assertion: Modul ditolak tanpa/gagal kuis; diterima setelah kuis modul lulus >= 80%.
+(10 rows)
+ROLLBACK
