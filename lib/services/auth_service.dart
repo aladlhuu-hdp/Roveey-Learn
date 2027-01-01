@@ -33,7 +33,7 @@ class SupabaseAuthService implements AuthService {
     try {
       final data = await _client
           .from('profiles')
-          .select('id, name, email, created_at')
+          .select('id, name, created_at')
           .eq('id', user.id)
           .maybeSingle();
 
@@ -41,7 +41,7 @@ class SupabaseAuthService implements AuthService {
         return UserProfile(
           id: data['id']?.toString() ?? user.id,
           name: data['name']?.toString() ?? user.userMetadata?['name']?.toString() ?? '',
-          email: data['email']?.toString() ?? resolvedEmail,
+          email: resolvedEmail,
           createdAt: data['created_at']?.toString() ?? user.createdAt,
         );
       }
@@ -90,6 +90,13 @@ class SupabaseAuthService implements AuthService {
     final user = response.user;
     if (user == null) {
       throw const AuthException('Pendaftaran gagal. Pengguna tidak terbuat.');
+    }
+    // Saat konfirmasi email aktif, server membuat akun tanpa sesi. Tanpa sesi
+    // pengguna belum boleh dianggap login karena seluruh RPC akan ditolak.
+    if (response.session == null) {
+      throw const AuthException(
+        'Periksa email Anda dan buka tautan konfirmasi, lalu masuk dengan akun tersebut.',
+      );
     }
 
     return UserProfile(

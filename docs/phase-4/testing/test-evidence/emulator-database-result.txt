@@ -1,0 +1,5 @@
+    name    |     created_at      | modul | asesmen |         simulasi          |   certificate_number   | final_score 
+------------+---------------------+-------+---------+---------------------------+------------------------+-------------
+ Rani Bakau | 2027-01-01 08:05:16 |     5 |      12 | refractometer_calibration | ROOVEY-20270101-8E3BE2 |         100
+(1 row)
+

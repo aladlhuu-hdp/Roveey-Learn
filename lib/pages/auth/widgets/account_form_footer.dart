@@ -54,7 +54,7 @@ class AccountFormFooter extends StatelessWidget {
               SizedBox(width: 9),
               Expanded(
                 child: Text(
-                  'Akun tersimpan hanya di perangkat ini. Kata sandi tidak disimpan, dan akun tidak tersinkron ke server.',
+                  'Akun dan progres tersimpan di server RooveyLearn. Kata sandi tidak disimpan di perangkat ini.',
                   style: TextStyle(color: AppColors.forestDeep, fontSize: 11, height: 1.4),
                 ),
               ),

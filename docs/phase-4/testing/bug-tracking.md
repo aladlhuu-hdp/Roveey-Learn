@@ -1,21 +1,35 @@
 # Phase 4 Bug Tracking (P4.08)
 
 - **Project:** RooveyLearn
-- **Date:** 2026-12-11
+- **Date:** 2026-12-11, updated 2027-01-01
 - **Scope:** Defects found while building and running the Phase 4 test suite.
 
 ## Summary
 
 | Severity | Found | Fixed | Open |
 | --- | ---: | ---: | ---: |
-| Critical (product) | 0 | 0 | 0 |
-| High (test harness) | 3 | 3 | 0 |
-| Medium (test harness) | 4 | 4 | 0 |
-| Low (lint) | 5 | 5 | 0 |
+| High (product) | 2 | 2 | 0 |
+| Medium (product) | 2 | 2 | 0 |
+| Low (product) | 4 | 1 | 3 |
+| High / Medium (test harness) | 7 | 7 | 0 |
+| Low (lint) | 2 | 2 | 0 |
 
-No product defects were discovered. All issues below were in the test harness or carried pre-existing lint debt.
+The fake-backed run of 2026-12-11 found no product defects. Running against a real Supabase backend found the product defects BT-010 to BT-017.
 
-## Defects
+## Product defects (real backend)
+
+| ID | Severity | Area | Description | Resolution | Status |
+| --- | --- | --- | --- | --- | --- |
+| BT-010 | High | Auth | With email confirmation on, sign-up returns no session, but the app treated the user as signed in. Every later RPC would be refused. | `register()` now stops and asks the user to confirm the email. | Fixed |
+| BT-011 | High | Profile | The app selected `profiles.email`, a column that does not exist. The error was swallowed, so the profile table was never read and names came from auth metadata. | Removed the column from the query; email comes from the auth user. | Fixed |
+| BT-012 | Medium | Auth | After sign-out the profile screen stayed open with the old user's data. | Return to the first screen after sign-out. | Fixed |
+| BT-013 | Medium | Errors | Sign-in while offline showed the raw `ClientException` text, including the server URL. | Network errors are checked before `AuthException`. | Fixed |
+| BT-014 | Low | Copy | Unconfirmed email was reported as a wrong password, and three screens said accounts are stored only on the device. | Corrected the messages. | Fixed |
+| BT-015 | Low | UI | At 360 dp the home header breaks "ROOVEYLEARN" into "ROOVEYLEAR / N" (`test-evidence/emulator/05-sesi-dipulihkan.png`). | - | Open |
+| BT-016 | Low | Auth | "Lupa kata sandi?" only shows a notice about local passwords; there is no reset flow. | - | Open |
+| BT-017 | Low | Explore | Sign-out clears explored topics in memory but not in `SharedPreferences`, so they return on the next start (found by code reading, not reproduced). | - | Open |
+
+## Test harness and lint defects (2026-12-11)
 
 | ID | Severity | Area | Description | Resolution | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -33,4 +47,5 @@ No product defects were discovered. All issues below were in the test harness or
 
 - BT-003 through BT-006 are test-automation issues, not runtime bugs; the widgets behaved correctly.
 - `flutter analyze` now reports **No issues found**.
+- The unit test for BT-014 asserted the old, wrong message and was updated with the fix.
 - Re-run after BT-009: `flutter test` → 111 passed; `flutter analyze` → No issues found.

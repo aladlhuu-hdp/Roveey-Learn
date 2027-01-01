@@ -1,0 +1,15 @@
+00:00 +0: loading test/live/supabase_live_test.dart
+00:00 +0: Konten (anon) 5 modul, materi, dan bank soal terbaca dari database
+00:00 +1: Konten (anon) kunci jawaban dan RPC privat tertutup untuk tamu
+00:00 +2: Autentikasi registrasi membuat akun, sesi, dan baris profiles lewat trigger
+00:00 +3: Autentikasi email terdaftar dan kata sandi salah memberi pesan yang tepat
+00:00 +4: Autentikasi profil dibaca dari tabel profiles, bukan dari metadata auth
+00:00 +5: Autentikasi ubah nama tersimpan dan logout mengakhiri sesi
+00:00 +6: Alur belajar urutan modul dan kelulusan kuis ditegakkan server
+00:01 +7: Alur belajar pre-test tersimpan dan dimuat ulang
+00:01 +8: Alur belajar asesmen akhir, sertifikat, dan verifikasi publik
+00:01 +9: Alur belajar percobaan asesmen akhir ke-4 dalam 24 jam ditolak
+00:01 +10: server tidak terjangkau memberi pesan koneksi
+00:01 +11: Simulasi dan isolasi data keempat jenis simulasi tersimpan
+00:01 +12: Simulasi dan isolasi data pengguna lain tidak dapat membaca atau memalsukan data
+00:02 +13: All tests passed!

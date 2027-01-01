@@ -148,7 +148,18 @@ void main() {
       const unconfirmed = AuthException('Email not confirmed');
       expect(
         AppErrorMapper.toUserMessage(unconfirmed),
-        contains('Email atau kata sandi tidak cocok'),
+        contains('Email belum dikonfirmasi'),
+      );
+    });
+
+    test('maps network failures wrapped by gotrue to connectivity message', () {
+      expect(
+        AppErrorMapper.toUserMessage(
+          AuthRetryableFetchException(
+            message: 'ClientException with SocketException: Connection refused',
+          ),
+        ),
+        contains('Gagal terhubung ke server'),
       );
     });
 

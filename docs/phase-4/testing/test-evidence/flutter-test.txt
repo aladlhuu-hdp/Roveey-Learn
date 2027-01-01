@@ -1,0 +1,164 @@
+00:00 +0: loading test/integration/app_flow_test.dart
+00:00 +0: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +1: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +2: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +3: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +4: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +5: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +6: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +7: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +8: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +9: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +10: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +11: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +12: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +13: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +14: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +15: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +16: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +17: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +18: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +19: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +20: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +21: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +22: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +23: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +24: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +25: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +25: test/unit/app_controller_test.dart: AppController.init falls back to default modules when the repository fails
+AppController: gagal memuat modul dari repository: Exception: offline
+00:00 +26: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +26: test/unit/app_controller_test.dart: AppController.init records a friendly error when server progress cannot load
+AppController: gagal mengambil data progres server: Exception: server down
+AppController: gagal inisialisasi: Exception: server down
+00:00 +27: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +28: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +29: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +30: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +31: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +32: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +33: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +34: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +35: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +36: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +37: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +38: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +39: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +40: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +40: test/unit/app_controller_test.dart: AppController.tryIssueCertificate swallows server errors and keeps the certificate empty
+AppController: issue certificate info/error: Exception: rpc failed
+00:00 +41: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +42: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +43: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +44: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +45: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +46: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +47: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +48: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:00 +49: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +50: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +51: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +52: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +53: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +54: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +55: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +56: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +57: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +58: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +59: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +60: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +61: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +62: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +63: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +64: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +65: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +66: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +67: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +68: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +69: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +70: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +71: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +72: test/integration/app_flow_test.dart: guest can explore topics and read learning modules
+00:01 +73: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73: test/live/email_confirmation_live_test.dart: akun baru wajib konfirmasi email sebelum dianggap masuk
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~1: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~1: test/live/supabase_live_test.dart: Konten (anon) 5 modul, materi, dan bank soal terbaca dari database
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~2: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~2: test/live/supabase_live_test.dart: Konten (anon) kunci jawaban dan RPC privat tertutup untuk tamu
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~3: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~3: test/live/supabase_live_test.dart: Autentikasi registrasi membuat akun, sesi, dan baris profiles lewat trigger
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~4: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~4: test/live/supabase_live_test.dart: Autentikasi email terdaftar dan kata sandi salah memberi pesan yang tepat
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~5: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~5: test/live/supabase_live_test.dart: Autentikasi profil dibaca dari tabel profiles, bukan dari metadata auth
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~6: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~6: test/live/supabase_live_test.dart: Autentikasi ubah nama tersimpan dan logout mengakhiri sesi
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~7: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~7: test/live/supabase_live_test.dart: Alur belajar urutan modul dan kelulusan kuis ditegakkan server
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~8: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~8: test/live/supabase_live_test.dart: Alur belajar pre-test tersimpan dan dimuat ulang
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~9: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~9: test/live/supabase_live_test.dart: Alur belajar asesmen akhir, sertifikat, dan verifikasi publik
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~10: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~10: test/live/supabase_live_test.dart: Alur belajar percobaan asesmen akhir ke-4 dalam 24 jam ditolak
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~11: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~11: test/live/supabase_live_test.dart: server tidak terjangkau memberi pesan koneksi
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~12: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~12: test/live/supabase_live_test.dart: Simulasi dan isolasi data keempat jenis simulasi tersimpan
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~13: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:02 +73 ~13: test/live/supabase_live_test.dart: Simulasi dan isolasi data pengguna lain tidak dapat membaca atau memalsukan data
+  Skip: SUPABASE_URL / SUPABASE_ANON_KEY belum diisi.
+00:02 +73 ~14: test/integration/app_flow_test.dart: authenticated user completes all modules and earns a certificate
+00:03 +74 ~14: test/widget/explore_page_test.dart: renders the ecosystem introduction and discovery counter
+00:03 +75 ~14: test/integration/app_flow_test.dart: authenticated simulation attempts are recorded end-to-end
+00:03 +76 ~14: test/integration/app_flow_test.dart: authenticated simulation attempts are recorded end-to-end
+00:04 +77 ~14: test/widget/explore_page_test.dart: opens topic details and notifies the callback
+00:04 +78 ~14: test/widget/explore_page_test.dart: opens a different topic from its tile
+00:04 +79 ~14: test/widget/progress_page_test.dart: guests are prompted to sign in
+00:05 +80 ~14: test/widget/quiz_screen_test.dart: shows a friendly empty state when pre-test bank is missing
+00:05 +81 ~14: test/widget/quiz_screen_test.dart: shows a friendly empty state when pre-test bank is missing
+00:05 +82 ~14: test/widget/quiz_screen_test.dart: shows a friendly empty state when pre-test bank is missing
+00:05 +83 ~14: test/widget/progress_page_test.dart: offers a claim button when eligible but not issued
+00:05 +84 ~14: test/widget/quiz_screen_test.dart: module quiz can be answered and shows a passing result
+00:06 +85 ~14: test/widget/quiz_screen_test.dart: final assessment walks through questions and evaluates
+00:06 +86 ~14: test/widget/auth_gate_test.dart: AuthGate renders the child when authenticated
+00:06 +87 ~14: test/widget/auth_gate_test.dart: AuthGate renders the login prompt for guests
+00:06 +88 ~14: test/widget/auth_gate_test.dart: AuthGate honours a custom guest fallback
+00:06 +89 ~14: test/widget/auth_gate_test.dart: GuestBanner shows warning copy and login action
+00:06 +90 ~14: test/widget/learn_page_test.dart: renders the learning path header and progress summary
+00:07 +91 ~14: test/widget/learn_page_test.dart: renders the learning path header and progress summary
+00:07 +92 ~14: test/widget/learn_page_test.dart: renders the learning path header and progress summary
+00:07 +93 ~14: test/widget/learn_page_test.dart: guest copy allows reading every module
+00:07 +94 ~14: test/widget/welcome_and_shell_test.dart: WelcomeScreen renders onboarding actions
+00:07 +95 ~14: test/widget/welcome_and_shell_test.dart: WelcomeScreen renders onboarding actions
+00:08 +96 ~14: test/widget/welcome_and_shell_test.dart: WelcomeScreen renders onboarding actions
+00:08 +97 ~14: test/widget/welcome_and_shell_test.dart: WelcomeScreen renders onboarding actions
+00:08 +98 ~14: test/widget/welcome_and_shell_test.dart: WelcomeScreen opens the registration form
+00:08 +99 ~14: test/widget/simulation_test.dart: Refractometer calibration confirms the selected reading and reports the outcome
+00:09 +100 ~14: test/widget/simulation_test.dart: Refractometer calibration confirms the selected reading and reports the outcome
+00:09 +101 ~14: test/widget/simulation_test.dart: Refractometer calibration confirms the selected reading and reports the outcome
+00:09 +102 ~14: test/widget/welcome_and_shell_test.dart: Guest mode switches through all four navigation tabs
+00:09 +103 ~14: test/widget/welcome_and_shell_test.dart: Guest mode switches through all four navigation tabs
+00:10 +104 ~14: test/widget/welcome_and_shell_test.dart: Guest mode switches through all four navigation tabs
+00:10 +105 ~14: test/widget/simulation_test.dart: Sequence diagnostic rewards selecting the two misplaced steps
+00:10 +106 ~14: test/widget/welcome_and_shell_test.dart: Guest mode opens the account screen from the profile action
+00:10 +107 ~14: test/widget/welcome_and_shell_test.dart: Guest mode opens the account screen from the profile action
+00:10 +108 ~14: test/widget/welcome_and_shell_test.dart: Authenticated session greets the authenticated user by first name
+00:10 +109 ~14: test/widget/welcome_and_shell_test.dart: Authenticated session signing out leaves the profile screen
+00:11 +110 ~14: test/widget/responsive_layout_test.dart: welcome and home fit a compact phone viewport
+00:12 +111 ~14: test/widget/responsive_layout_test.dart: all tabs render without overflow on a compact viewport
+00:12 +112 ~14: test/widget/responsive_layout_test.dart: content stays centred on a wide tablet viewport
+00:13 +113 ~14: All tests passed!

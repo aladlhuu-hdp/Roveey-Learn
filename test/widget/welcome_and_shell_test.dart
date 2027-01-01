@@ -117,5 +117,20 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('signing out leaves the profile screen', (tester) async {
+      await pumpRooveyLearnApp(
+        tester,
+        authService: FakeAuthService(initialUser: _user),
+        progressService: FakeProgressService(welcomeCompleted: true),
+      );
+      await tester.tap(find.byTooltip('Profil'));
+      await settleFrames(tester);
+      await tester.tap(find.text('Keluar dari akun'));
+      await settleFrames(tester, frames: 8);
+
+      expect(find.text('Profil saya'), findsNothing);
+      expect(find.text('Halo, Penjaga Pesisir'), findsOneWidget);
+    });
   });
 }
