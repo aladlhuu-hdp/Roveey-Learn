@@ -61,6 +61,11 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
     }
   }
 
+  Future<void> _signOut() async {
+    await widget.onSignOut();
+    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
   String _memberSince() => DateFormatter.formatDdMmYyyy(
         _profile.createdAt,
         fallback: 'Tanggal tidak tersedia',
@@ -89,11 +94,11 @@ class _AccountProfileScreenState extends State<AccountProfileScreen> {
               const SizedBox(height: 8),
               const NoteCard(
                 text:
-                    'Profil dan progres akun ini tersimpan di perangkat ini. Akun tidak tersinkron ke server atau perangkat lain.',
+                    'Profil dan progres akun ini tersimpan di server RooveyLearn dan dapat dibuka dari perangkat lain.',
               ),
               const SizedBox(height: 20),
               TextButton.icon(
-                onPressed: _isSaving ? null : widget.onSignOut,
+                onPressed: _isSaving ? null : _signOut,
                 icon: const Icon(Icons.logout_rounded),
                 label: const Text('Keluar dari akun'),
               ),

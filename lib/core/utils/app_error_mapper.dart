@@ -84,9 +84,12 @@ class AppErrorMapper {
     final message = e.message.toLowerCase();
 
     if (message.contains('invalid login credentials') ||
-        message.contains('invalid credentials') ||
-        message.contains('email not confirmed')) {
+        message.contains('invalid credentials')) {
       return 'Email atau kata sandi tidak cocok. Silakan periksa kembali.';
+    }
+
+    if (message.contains('email not confirmed')) {
+      return 'Email belum dikonfirmasi. Buka tautan konfirmasi di email Anda, lalu masuk kembali.';
     }
 
     if (message.contains('user already registered') ||

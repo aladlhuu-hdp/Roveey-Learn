@@ -148,7 +148,7 @@ void main() {
       const unconfirmed = AuthException('Email not confirmed');
       expect(
         AppErrorMapper.toUserMessage(unconfirmed),
-        contains('Email atau kata sandi tidak cocok'),
+        contains('Email belum dikonfirmasi'),
       );
     });
 
